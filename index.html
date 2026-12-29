@@ -27,6 +27,7 @@
   --grove: #62b86c;
   --gale: #f5d327;
   --strike: #ddd7c8;
+  --brass: #b9803a;
   --font-display: "Copperplate", "Copperplate Gothic Light", "Palatino Linotype", Palatino, serif;
   --font-body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --speed: 1; /* 0 only in the automated test's fast mode */
@@ -341,6 +342,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .glyph-grove { color: var(--grove); }
 .glyph-gale { color: var(--gale); }
 .glyph-strike { color: var(--strike); }
+.glyph-brass { color: var(--brass); }
 /* REQ-PCS-005: the keystone's four quarters carry the four mana colours (set in the drawing itself). */
 .glyph-keystone { color: #e9dfc4; }
 
@@ -360,6 +362,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 #abandon-yes { align-self: center; min-height: 44px; }
 .move-count { flex: 0 0 auto; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--parchment); white-space: nowrap; }
 .save-mark[hidden] { display: none; }
+/* REQ-HER-013: the bank on the map, a coin and a number at the right of the experience line. */
+.camp-xp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.camp-xp-row .small-note { margin: 0; min-width: 0; }
+.bank-chip { margin: 0; flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--brass); font-variant-numeric: tabular-nums; }
+.bank-coin { display: inline-flex; width: 18px; height: 18px; }
+.bank-coin svg { width: 100%; height: 100%; }
 
 /* ---------- player spells ---------- */
 .spells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1076,7 +1084,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         <button type="button" id="hero-button" class="quiet-button map-button"><span data-i18n>Hero</span><span class="save-mark" id="hero-points"></span></button>
       </div>
       <div class="xp" id="camp-xp"><div class="xp-fill"></div></div>
-      <p class="small-note" id="camp-xp-text"></p>
+      <!-- REQ-HER-013: the bank stands beside the experience line. -->
+      <div class="camp-xp-row">
+        <p class="small-note" id="camp-xp-text"></p>
+        <p class="bank-chip" id="camp-bank"><span class="bank-coin" id="camp-bank-coin" aria-hidden="true"></span><span id="camp-bank-count">0</span></p>
+      </div>
       <div class="map" id="map" tabindex="0" aria-label="World map. Scroll up to follow the road." data-i18n-label>
         <!-- REQ-WLD-021: the bonus games, a round red button that stays in the map's upper right corner while the map scrolls. -->
         <div class="map-corner">
@@ -1378,11 +1390,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var BLIGHT_MARK = -2;
   var VEIL_MARK = -3;
   var MANA_COLORS = ["ember", "tide", "grove", "gale"];
-  var PIECE_TYPES = ["ember", "tide", "grove", "gale", "strike"];
+  var PIECE_TYPES = ["ember", "tide", "grove", "gale", "strike", "brass"];
   var KEYSTONE = "keystone";
   var KEYSTONE_CHANCE = 1 / 25;
   var MAX_KEYSTONES_ON_BOARD = 2;
-  var SPAWN_WEIGHTS = { ember: 22, tide: 22, grove: 22, gale: 22, strike: 12 };
+  var SPAWN_WEIGHTS = { ember: 20, tide: 20, grove: 20, gale: 20, strike: 12, brass: 8 };
   function randomPiece(rng) {
     let totalWeight = 0;
     for (const pieceType of PIECE_TYPES) {
@@ -1493,7 +1505,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   function findLineRuns(pieces) {
     const lineRuns = [];
     for (const pieceType of PIECE_TYPES) {
-      const keystonesCount = pieceType !== "strike";
+      const keystonesCount = MANA_COLORS.includes(
+        /** @type {ManaColor} */
+        pieceType
+      );
       let stretchStart = 0;
       let ownPieces = 0;
       for (let index = 0; index <= pieces.length; index++) {
@@ -1631,7 +1646,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return candidates[chosenIndex];
   }
   function emptyCounts() {
-    return { ember: 0, tide: 0, grove: 0, gale: 0, strike: 0 };
+    return { ember: 0, tide: 0, grove: 0, gale: 0, strike: 0, brass: 0 };
   }
   function clearCellsAndRefill(board, cellsToClear, rng, keystonesFall = false, extras = null) {
     const lean = extras?.lean ?? "down";
@@ -2275,8 +2290,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   };
   var BONUS_TRIALS = [
     { id: "bonusBlight", trial: { kind: "blight", count: 3, most: 20 } },
-    // 22 moves: the computer playing the hero wins about 55% at level 1 (simulation of 2026-12-28).
-    { id: "bonusSolo", trial: { kind: "solo", moves: 22 } },
+    // 28 moves: the computer playing the hero wins about 54% at level 1 (simulation of 2026-12-29, after brass
+    // joined the board; before that 22 moves gave 58%, and with brass only 11%).
+    { id: "bonusSolo", trial: { kind: "solo", moves: 28 } },
     { id: "bonusVeil", trial: { kind: "veil", count: 16, chance: 0.3 } },
     // 6 of every colour: about five moves each; a goal on all mana together was reached in three.
     { id: "bonusRace", trial: { kind: "race", goal: 6 } }
@@ -2550,7 +2566,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The old ford drowned the year the glyph-stones woke. Something with too many teeth now waits where the ferryman used to stand.",
       mapX: 48,
       mapY: 1166,
-      maxHp: 18,
+      maxHp: 25,
       manaCap: 8,
       headStart: 0,
       spellIds: ["venomSpit", "mireSurge"],
@@ -2569,7 +2585,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Reeds grow in a ring here, though no one planted them. Something hums among them, and the water hums back.",
       mapX: 36,
       mapY: 1072,
-      maxHp: 38,
+      maxHp: 27,
       manaCap: 8,
       headStart: 3,
       spellIds: ["reedDart", "marshHymn"],
@@ -2589,7 +2605,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The orchard burned in a single night and has smouldered ever since. Her brood watches from the black branches, and she does not share.",
       mapX: 126,
       mapY: 1100,
-      maxHp: 38,
+      maxHp: 31,
       manaCap: 8,
       headStart: 0,
       spellIds: ["cinderPeck", "carrionFeast"],
@@ -2608,7 +2624,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The tide cut these steps and then forgot them. What climbs them now leaves a white crust on every stone it touches.",
       mapX: 196,
       mapY: 1166,
-      maxHp: 23,
+      maxHp: 25,
       manaCap: 8,
       headStart: 0,
       spellIds: ["brineLash", "saltCrust"],
@@ -2627,13 +2643,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The potters left, but one kiln was never allowed to cool. Its keeper feeds it whatever comes down the path.",
       mapX: 266,
       mapY: 1090,
-      maxHp: 30,
+      maxHp: 36,
       manaCap: 8,
       headStart: 4,
       spellIds: ["kilnBlast", "temper"],
       xpReward: 16,
       defeatXp: 4,
-      quest: { kind: "maxActions", amount: 8 },
+      quest: { kind: "maxActions", amount: 12 },
       keepsakeId: "kilnShard"
     },
     {
@@ -2647,7 +2663,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The pass was a road once, before the mountain learned to walk. It leans across the path and listens for footsteps.",
       mapX: 176,
       mapY: 1022,
-      maxHp: 30,
+      maxHp: 38,
       manaCap: 10,
       headStart: 4,
       spellIds: ["boulderToss", "grind"],
@@ -2667,7 +2683,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Travellers once left a stone here for luck. The pile has grown tall, and it has started to keep count.",
       mapX: 84,
       mapY: 932,
-      maxHp: 51,
+      maxHp: 48,
       manaCap: 10,
       headStart: 0,
       spellIds: ["stoneTally", "hush"],
@@ -2686,7 +2702,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A granary stands open to the wind, and its rafters are furred with grey wings. The one who spins there has not come down in years.",
       mapX: 36,
       mapY: 840,
-      maxHp: 52,
+      maxHp: 51,
       manaCap: 10,
       headStart: 0,
       spellIds: ["mothSwarm", "siltVeil"],
@@ -2708,7 +2724,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A light still moves behind the chapel's flooded windows. Those who follow it are seen again only as more light.",
       mapX: 152,
       mapY: 862,
-      maxHp: 48,
+      maxHp: 49,
       manaCap: 10,
       headStart: 3,
       spellIds: ["paleFlame", "snuff"],
@@ -2727,7 +2743,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "They cut the great bell from this hillside and left the hole. The keeper still rings the hour, and the hour is always owed.",
       mapX: 246,
       mapY: 928,
-      maxHp: 38,
+      maxHp: 43,
       manaCap: 10,
       headStart: 0,
       spellIds: ["tollBell", "quarryDust"],
@@ -2746,7 +2762,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Rust runs down the gate like tears and has done so since the court went quiet. The one who keeps it has grieved so long that grief is all the gate will open for.",
       mapX: 222,
       mapY: 786,
-      maxHp: 61,
+      maxHp: 72,
       manaCap: 12,
       headStart: 5,
       spellIds: ["gateSlam", "longVigil", "rustTears"],
@@ -2766,7 +2782,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The road to the court is paved with what the court burned. A pilgrim walks it back and forth, and will not let another finish the walk first.",
       mapX: 112,
       mapY: 698,
-      maxHp: 77,
+      maxHp: 63,
       manaCap: 12,
       headStart: 4,
       spellIds: ["emberStaff", "penance"],
@@ -2785,13 +2801,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The court locked its treasure away and then forgot what it was. The sentinel remembers only that the door must stay shut.",
       mapX: 40,
       mapY: 624,
-      maxHp: 117,
+      maxHp: 99,
       manaCap: 12,
       headStart: 4,
       spellIds: ["sealBrand", "lockstep"],
       xpReward: 32,
       defeatXp: 8,
-      quest: { kind: "maxActions", amount: 19 },
+      quest: { kind: "maxActions", amount: 24 },
       keepsakeId: "vaultSeal"
     },
     {
@@ -2805,7 +2821,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Every mirror in the hall shows the court as it was. One reflection has stepped out to greet you, and it bows too well.",
       mapX: 190,
       mapY: 638,
-      maxHp: 84,
+      maxHp: 92,
       manaCap: 12,
       headStart: 0,
       spellIds: ["shardBow", "mirrorTurn"],
@@ -2824,7 +2840,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The heralds' tower fell to the birds long ago. One of them learned the old announcements, and tonight it announces you.",
       mapX: 262,
       mapY: 688,
-      maxHp: 66,
+      maxHp: 75,
       manaCap: 12,
       headStart: 3,
       spellIds: ["heraldCry", "pickClean"],
@@ -2843,7 +2859,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The Regent ruled in a king's name until no one remembered the king. Now the crown sits on nothing, and nothing gives the orders.",
       mapX: 140,
       mapY: 556,
-      maxHp: 91,
+      maxHp: 86,
       manaCap: 14,
       headStart: 6,
       spellIds: ["royalDecree", "mourningVeil", "boneTithe"],
@@ -2862,7 +2878,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "North of the court the ploughland lies open, furrow after furrow, and every furrow was a grave. Something still paces the rows.",
       mapX: 70,
       mapY: 478,
-      maxHp: 113,
+      maxHp: 92,
       manaCap: 14,
       headStart: 3,
       spellIds: ["furrowGrasp", "coldSoil"],
@@ -2881,13 +2897,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A house by the road burns a candle in every window, one for each of the dead who walked past. Its keeper has run out of windows.",
       mapX: 252,
       mapY: 472,
-      maxHp: 163,
+      maxHp: 143,
       manaCap: 14,
       headStart: 4,
       spellIds: ["wickFlare", "tallowMend"],
       xpReward: 44,
       defeatXp: 9,
-      quest: { kind: "maxActions", amount: 32 },
+      quest: { kind: "maxActions", amount: 39 },
       keepsakeId: "vigilCandle"
     },
     {
@@ -2901,7 +2917,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A mill hangs over a dry race, and its wheel turns with no water under it. The miller died years ago; nobody told the wheel.",
       mapX: 150,
       mapY: 404,
-      maxHp: 102,
+      maxHp: 101,
       manaCap: 14,
       headStart: 4,
       spellIds: ["millrace", "grindDown"],
@@ -2920,7 +2936,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A bridge of pale stone crosses the gorge. Its reeve still keeps the ledger: the living pay one coin, and the dead cross free.",
       mapX: 46,
       mapY: 392,
-      maxHp: 130,
+      maxHp: 139,
       manaCap: 14,
       headStart: 3,
       spellIds: ["finalDemand", "ledgerLine"],
@@ -2939,7 +2955,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Off the road a barrow has split like a seed. Thorn grows over the one who sits in it, and steel stops a finger short of him.",
       mapX: 256,
       mapY: 380,
-      maxHp: 105,
+      maxHp: 111,
       manaCap: 14,
       headStart: 3,
       spellIds: ["barrowThorn", "rootMend"],
@@ -2962,7 +2978,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "At the last milestone the road is full from ditch to ditch. Everyone who woke between the throne and the sea stands there in ranks.",
       mapX: 164,
       mapY: 318,
-      maxHp: 116,
+      maxHp: 74,
       manaCap: 16,
       headStart: 5,
       spellIds: ["rankAndFile", "closeRanks", "trample"],
@@ -2983,7 +2999,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The harbour is a bowl of cracked mud with ships on their sides in it. A stone keeper still holds the chain across its mouth.",
       mapX: 214,
       mapY: 246,
-      maxHp: 107,
+      maxHp: 99,
       manaCap: 16,
       headStart: 4,
       spellIds: ["chainLash", "harbourWall"],
@@ -3002,7 +3018,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "On the headland a lamp swings where no lighthouse stands. Broken hulls lie under it, and it still promises a safe channel.",
       mapX: 48,
       mapY: 232,
-      maxHp: 93,
+      maxHp: 84,
       manaCap: 16,
       headStart: 4,
       spellIds: ["falseChannel", "drownTheLight"],
@@ -3024,7 +3040,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The reef stands dry, a cathedral of coral, and the wind in it almost sings. Someone in salt-stiff robes is teaching it one note.",
       mapX: 128,
       mapY: 176,
-      maxHp: 134,
+      maxHp: 117,
       manaCap: 16,
       headStart: 5,
       spellIds: ["upturnedNote", "saltPsalm"],
@@ -3043,7 +3059,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "White rocks, white birds, white bones between them. The largest gull sits on a heap of buckles and coins taken from the walking dead.",
       mapX: 252,
       mapY: 164,
-      maxHp: 120,
+      maxHp: 134,
       manaCap: 16,
       headStart: 4,
       spellIds: ["plunderDive", "brightHoard"],
@@ -3062,7 +3078,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A causeway of black stone runs out over the mud to the water's edge. The figure that bars it wears an ash-grey coat like your own.",
       mapX: 190,
       mapY: 104,
-      maxHp: 171,
+      maxHp: 166,
       manaCap: 16,
       headStart: 5,
       spellIds: ["foundersRebuke", "oldVow", "ashCoat"],
@@ -3080,7 +3096,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The sea stands off, flat as a plate. Knee-deep at its edge an old man in a nightshirt holds the bell's iron tongue like a sleeping child.",
       mapX: 108,
       mapY: 44,
-      maxHp: 141,
+      maxHp: 130,
       manaCap: 18,
       headStart: 6,
       spellIds: ["sixtyMornings", "postponement", "coldRoom"],
@@ -4189,7 +4205,16 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "The blight": "Der Befall",
     "Alone": "Allein",
     "The veil": "Der Schleier",
-    "The race": "Der Wettlauf"
+    "The race": "Der Wettlauf",
+    // REQ-PCS-012, REQ-HER-013: brass and the bank.
+    "brass": "Messing",
+    "brass (coin)": "Messing (Münze)",
+    "Brass": "Messing",
+    "Eight-sided coin. Each one you clear goes to your bank.": "Achteckige Münze. Jede, die du abräumst, geht in deine Bank.",
+    "1 brass for your bank.": "1 Messing für deine Bank.",
+    "{count} brass for your bank.": "{count} Messing für deine Bank.",
+    "Bank: {count} brass": "Bank: {count} Messing",
+    "Brass for your bank: {count}. Bank: {bank}.": "Messing für deine Bank: {count}. Bank: {bank}."
   };
 
   // src/lang/fr.js
@@ -4833,7 +4858,16 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "The blight": "La flétrissure",
     "Alone": "Seul",
     "The veil": "Le voile",
-    "The race": "La course"
+    "The race": "La course",
+    // REQ-PCS-012, REQ-HER-013: brass and the bank.
+    "brass": "laiton",
+    "brass (coin)": "laiton (pièce)",
+    "Brass": "Laiton",
+    "Eight-sided coin. Each one you clear goes to your bank.": "Pièce à huit côtés. Chacune que tu effaces va dans ta banque.",
+    "1 brass for your bank.": "1 laiton pour ta banque.",
+    "{count} brass for your bank.": "{count} laiton pour ta banque.",
+    "Bank: {count} brass": "Banque : {count} laiton",
+    "Brass for your bank: {count}. Bank: {bank}.": "Laiton pour ta banque : {count}. Banque : {bank}."
   };
 
   // src/lang/story-de.js
@@ -6101,7 +6135,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       fighters: [createFighter(playerTemplate), createFighter(enemyTemplate2)],
       active: PLAYER_INDEX,
       winner: null,
-      turnNumber: 1
+      turnNumber: 1,
+      brass: 0
     };
   }
   function cloneState(state) {
@@ -6131,7 +6166,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       })),
       active: state.active,
       winner: state.winner,
-      turnNumber: state.turnNumber
+      turnNumber: state.turnNumber,
+      brass: state.brass
     };
   }
   function restLeft(state, fighterIndex, spellId) {
@@ -6216,6 +6252,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       if (manaChanged) {
         events.push({ kind: "mana", fighter: actorIndex, mana: { ...actor.mana } });
       }
+      if (step.counts.brass > 0 && actorIndex === PLAYER_INDEX) {
+        state.brass += step.counts.brass;
+        events.push({ kind: "brass", amount: step.counts.brass, brass: state.brass });
+      }
       if (step.counts.strike > 0) {
         dealDamage(state, opponentIndex, step.counts.strike + actor.strikeBonus, "strike", events);
       }
@@ -6252,7 +6292,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     if (effect.kind === "destroyType") {
       if (affectedCells.length > 0) {
-        const counts = { ember: 0, tide: 0, grove: 0, gale: 0, strike: 0 };
+        const counts = { ember: 0, tide: 0, grove: 0, gale: 0, strike: 0, brass: 0 };
         counts[effect.pieceType] = affectedCells.length;
         events.push({ kind: "clear", cells: affectedCells, counts });
         dealDamage(state, opponentIndex, affectedCells.length * effect.damagePerPiece, spellDamageKind(SPELLS[spellId]), events);
@@ -6518,6 +6558,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           }
           damagePieces += 1;
           score += SCORE_PER_DAMAGE_PIECE * (mover.style === "blades" ? STYLE_BLADES_FACTOR : 1);
+          continue;
+        }
+        if (run.type === "brass") {
+          score += SCORE_PER_OTHER_MANA_PIECE;
           continue;
         }
         if (wardBreakingColors.has(run.type)) {
@@ -6958,6 +7002,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return effectKind === "heal" ? "wash" : "sweep";
   }
   function flightTarget(pieceType, actorIndex) {
+    if (pieceType === "brass") {
+      return { fighter: actorIndex, part: "none" };
+    }
     if (pieceType === "strike") {
       return { fighter: 1 - actorIndex, part: "hp" };
     }
@@ -7167,7 +7214,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var SAVE_VERSION = 6;
   var MAX_SAVED_COUNT = 1e6;
   function createCampaign() {
-    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, bonusWins: [], allOpen: false };
+    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, bonusWins: [], bank: 0, allOpen: false };
   }
   function pendingScene(campaign2, placeId, moment) {
     if (campaign2.seen.includes(sceneId(placeId, moment))) {
@@ -7358,6 +7405,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     return won ? enemy.xpReward : enemy.defeatXp;
   }
+  var MAX_BANK = 999999;
+  function brassHeld(campaign2) {
+    return Math.min(MAX_BANK, campaign2.bank + (campaign2.battle === null ? 0 : campaign2.battle.brass));
+  }
+  function bankAfter(campaign2) {
+    return brassHeld(campaign2);
+  }
   function finishBattle(campaign2) {
     if (campaign2.battle === null || campaign2.battlePlace === null || campaign2.battle.winner === null) {
       throw new Error("finishBattle: there is no finished battle");
@@ -7378,7 +7432,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       const firstWin = bonusWon && gameId !== null && !campaign2.bonusWins.includes(gameId);
       const bonusWins = firstWin ? [...campaign2.bonusWins, gameId] : campaign2.bonusWins;
       return {
-        campaign: { ...campaign2, xp: campaign2.xp + bonusXp, battle: null, battlePlace: null, practice: false, practiceGame: null, bonusWins },
+        campaign: { ...campaign2, xp: campaign2.xp + bonusXp, battle: null, battlePlace: null, practice: false, practiceGame: null, bonusWins, bank: bankAfter(campaign2) },
         summary: {
           won: bonusWon,
           replay: false,
@@ -7391,7 +7445,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           quest: null,
           spellWon: null,
           abandoned: false,
-          practice: true
+          practice: true,
+          brassGained: campaign2.battle.brass
         }
       };
     }
@@ -7439,6 +7494,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       practice: false,
       practiceGame: null,
       bonusWins: campaign2.bonusWins,
+      bank: bankAfter(campaign2),
       allOpen: campaign2.allOpen
     };
     return {
@@ -7456,7 +7512,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         quest: questOutcome,
         spellWon,
         abandoned: false,
-        practice: false
+        practice: false,
+        brassGained: campaign2.battle.brass
       }
     };
   }
@@ -7467,7 +7524,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const level = levelForXp(campaign2.xp).level;
     return {
       // REQ-WLD-021: an abandoned practice is no defeat.
-      campaign: { ...campaign2, defeats: campaign2.defeats + (campaign2.practice ? 0 : 1), battle: null, battlePlace: null, practice: false, practiceGame: null },
+      // REQ-HER-013: the brass cleared so far is kept, as after any battle.
+      campaign: { ...campaign2, defeats: campaign2.defeats + (campaign2.practice ? 0 : 1), battle: null, battlePlace: null, practice: false, practiceGame: null, bank: bankAfter(campaign2) },
       summary: {
         won: false,
         replay: !campaign2.practice && placeState(campaign2, campaign2.battlePlace) === "done",
@@ -7480,7 +7538,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         quest: null,
         spellWon: null,
         abandoned: true,
-        practice: campaign2.practice
+        practice: campaign2.practice,
+        brassGained: campaign2.battle.brass
       }
     };
   }
@@ -7502,6 +7561,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       return false;
     }
     if (!isIntegerBetween(battle.active, 0, 1) || !isIntegerBetween(battle.turnNumber, 1, MAX_SAVED_COUNT)) {
+      return false;
+    }
+    if (battle.brass === void 0) {
+      battle.brass = 0;
+    }
+    if (!isIntegerBetween(battle.brass, 0, MAX_BANK)) {
       return false;
     }
     if (battle.winner !== null && !isIntegerBetween(battle.winner, 0, 1)) {
@@ -7803,6 +7868,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       practice: battle !== null && practice,
       practiceGame: battle !== null && practice && savedGame ? savedGame.id : null,
       bonusWins,
+      // REQ-HER-013: journeys saved before the bank existed start it at 0.
+      bank: isIntegerBetween(saved.bank, 0, MAX_BANK) ? saved.bank : 0,
       allOpen
     };
   }
@@ -8604,9 +8671,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     tide: "tide (circle)",
     grove: "grove (diamond)",
     gale: "gale (crescent)",
-    strike: "blade (swords)"
+    strike: "blade (swords)",
+    brass: "brass (coin)"
   };
-  var GLYPH_NAMES = { ember: "ember", tide: "tide", grove: "grove", gale: "gale", strike: "blade", keystone: "keystone, any colour" };
+  var GLYPH_NAMES = { ember: "ember", tide: "tide", grove: "grove", gale: "gale", strike: "blade", brass: "brass", keystone: "keystone, any colour" };
   function glyphHelpName(pieceType) {
     return tText(GLYPH_HELP_NAMES[pieceType]);
   }
@@ -8667,8 +8735,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.41.0";
-  var BUILD_DATE = "2026-12-28";
+  var GAME_VERSION = "0.42.0";
+  var BUILD_DATE = "2026-12-29";
 
   // src/ui/guide-text.js
   var KEYSTONE_HELP_LINE = "A keystone, a four-coloured ring, is any mana colour; side places only.";
@@ -8680,6 +8748,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     { piece: "grove", name: "Grove", meaning: "Green diamond. A line gives grove mana." },
     { piece: "gale", name: "Gale", meaning: "Golden crescent. A line gives gale mana." },
     { piece: "strike", name: "Blade", meaning: "Crossed swords. A line wounds the other fighter." },
+    { piece: "brass", name: "Brass", meaning: "Eight-sided coin. Each one you clear goes to your bank." },
     { piece: "keystone", name: "Keystone", meaning: "Four-coloured ring. Completes a line of any mana colour." }
   ];
   var BONUS_WIN_LINE = "A win gives 3 experience; a loss or leaving costs nothing.";
@@ -8778,7 +8847,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       tide: "#55a6e0",
       grove: "#62b86c",
       gale: "#f5d327",
-      strike: "#ddd7c8"
+      strike: "#ddd7c8",
+      // Brass: browner and darker than gale's yellow, so the two are told apart by colour as well as by shape.
+      brass: "#b9803a"
     }
   );
   var GEM_OUTLINES = {
@@ -8791,8 +8862,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     gale: "M17.5 3.2a9.3 9.3 0 1 0 0 17.6 7.6 7.6 0 0 1 0-17.6z",
     // crescent
     // One sword standing on its pommel, point up: blade, crossguard, grip, pommel. Drawn twice, crossed (REQ-UI-022).
-    strike: "M12 0.8 13.7 4V15.2H16.6V17H12.9V20.6H13.6V23H10.4V20.6H11.1V17H7.4V15.2H10.3V4z"
+    strike: "M12 0.8 13.7 4V15.2H16.6V17H12.9V20.6H13.6V23H10.4V20.6H11.1V17H7.4V15.2H10.3V4z",
+    // An eight-sided coin (REQ-PCS-012): no other piece has this outline.
+    brass: "M8.1 2.6H15.9L21.4 8.1V15.9L15.9 21.4H8.1L2.6 15.9V8.1z"
   };
+  var BRASS_FIELD = "M9 4.8H15L19.2 9V15L15 19.2H9L4.8 15V9z";
+  var BRASS_BELL = "M12 7.2C9.9 7.2 8.9 9 8.9 11.4V13.6L7.7 15.2V15.9H16.3V15.2L15.1 13.6V11.4C15.1 9 14.1 7.2 12 7.2z";
   var KEYSTONE_QUARTERS = [
     { color: "ember", path: "M12 2.5A9.5 9.5 0 0 1 21.5 12H16.5A4.5 4.5 0 0 0 12 7.5z" },
     { color: "tide", path: "M21.5 12A9.5 9.5 0 0 1 12 21.5V16.5A4.5 4.5 0 0 0 16.5 12z" },
@@ -8888,6 +8963,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const ridge = "M17.5 3.2A8.9 8.9 0 1 0 17.5 20.8";
     return `<path class="gem-body" d="${outline}" fill="url(#gem-fill-gale)" stroke="${shade(gold, -0.7)}" stroke-width="1.1" stroke-linejoin="round"/><g clip-path="url(#gem-clip-gale)"><path class="crescent-inner" d="${ridge}A8.8 8.8 0 0 1 17.5 3.2z" fill="${shade(gold, -0.6)}" opacity="0.32"/><path d="M0 15 24 11V24H0z" fill="${shade(gold, -0.8)}" opacity="0.18"/><path class="crescent-bevel-light" d="${outline}" transform="translate(0.6 0.6)" fill="none" stroke="${shade(gold, 0.7)}" stroke-width="0.9" opacity="0.55"/><path class="crescent-bevel-dark" d="${outline}" transform="translate(-0.6 -0.6)" fill="none" stroke="${shade(gold, -0.85)}" stroke-width="1" opacity="0.4"/><path class="crescent-ridge" d="${ridge}" fill="none" stroke="${shade(gold, 0.6)}" stroke-width="0.5" opacity="0.85"/><path class="crescent-cuts" d="M6.4 7.4 8.1 7.6M5.2 12H6.9M6.4 16.6 8.1 16.4" fill="none" stroke="${shade(gold, -0.75)}" stroke-width="0.45" opacity="0.7"/><ellipse cx="10.2" cy="5.6" rx="4.6" ry="1.5" transform="rotate(-38 10.2 5.6)" fill="#ffffff" opacity="0.28"/></g><path class="crescent-spark" d="M14.6 3.4 15.1 5 16.7 5.5 15.1 6 14.6 7.6 14.1 6 12.5 5.5 14.1 5z" fill="#ffffff" opacity="0.9"/>`;
   }
+  function brassLayers() {
+    const color = GEM_COLORS.brass;
+    const layers = (
+      // the sunken field, darker than the rim, with its own lit lower-right edge
+      `<path class="coin-field" d="${BRASS_FIELD}" fill="${shade(color, -0.3)}" opacity="0.85"/><path class="coin-field-edge" d="${BRASS_FIELD}" transform="translate(0.45 0.45)" fill="none" stroke="${shade(color, 0.55)}" stroke-width="0.5" opacity="0.55"/><path class="coin-field-shade" d="${BRASS_FIELD}" transform="translate(-0.35 -0.35)" fill="none" stroke="${shade(color, -0.85)}" stroke-width="0.6" opacity="0.55"/><path class="coin-bell-shadow" d="${BRASS_BELL}" transform="translate(0.5 0.6)" fill="${shade(color, -0.85)}" opacity="0.6"/><path class="coin-bell" d="${BRASS_BELL}" fill="${shade(color, 0.42)}" stroke="${shade(color, -0.7)}" stroke-width="0.35" stroke-linejoin="round"/><path class="coin-bell-light" d="M10.3 9.3C10.6 8.5 11.2 8.1 11.9 8" fill="none" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" opacity="0.75"/><circle class="coin-clapper" cx="12" cy="17" r="0.95" fill="${shade(color, 0.42)}" stroke="${shade(color, -0.7)}" stroke-width="0.35"/>`
+    );
+    const spark = `<path class="coin-spark" d="M6.4 4.6 6.8 5.9 8.1 6.3 6.8 6.7 6.4 8 6 6.7 4.7 6.3 6 5.9z" fill="#ffffff" opacity="0.85"/>`;
+    return facetedStoneLayers("brass", layers, spark);
+  }
   function gemSvg(pieceType) {
     if (pieceType === "keystone") {
       const quarters = KEYSTONE_QUARTERS.map(
@@ -8906,6 +8990,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     if (pieceType === "tide") {
       return `<svg class="glyph-tide gem" viewBox="0 0 24 24" aria-hidden="true">${tideLayers()}</svg>`;
+    }
+    if (pieceType === "brass") {
+      return `<svg class="glyph-brass gem" viewBox="0 0 24 24" aria-hidden="true">${brassLayers()}</svg>`;
     }
     if (pieceType === "gale") {
       return `<svg class="glyph-gale gem" viewBox="0 0 24 24" aria-hidden="true">${crescentLayers()}</svg>`;
@@ -9361,7 +9448,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var DARK_SEMITONES = -4;
   var DARK_CUTOFF_HZ = 1700;
   var SECOND_CLEAR_DELAY = 0.07;
-  var CLEAR_CUES = { ember: "clearEmber", tide: "clearTide", grove: "clearGrove", gale: "clearGale", strike: "clearBlade" };
+  var CLEAR_CUES = { ember: "clearEmber", tide: "clearTide", grove: "clearGrove", gale: "clearGale", strike: "clearBlade", brass: "clearBrass" };
   var CAST_CUES = { ember: "castEmber", tide: "castTide", grove: "castGrove", gale: "castGale" };
   var CUES = {
     // Two stones sliding past each other: a click and a short falling knock.
@@ -9406,6 +9493,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       { wave: "square", frequency: 2100, cutoff: 5e3, start: 0, duration: 0.08, gain: 0.05, pan: -0.2 },
       { wave: "noise", frequency: 4e3, filter: "highpass", start: 0, duration: 0.06, gain: 0.12, fixedPitch: true },
       { wave: "triangle", frequency: 310, start: 0, duration: 0.1, gain: 0.1 }
+    ],
+    // Brass: coins dropping into a dish, three small bright rings, each a little higher (REQ-PCS-012).
+    clearBrass: [
+      { wave: "sine", frequency: 1760, fmRatio: 2.76, fmDepth: 1.2, start: 0, duration: 0.22, gain: 0.09, reverb: 0.3, pan: -0.3 },
+      { wave: "sine", frequency: 2090, fmRatio: 2.76, fmDepth: 1.2, start: 0.07, duration: 0.22, gain: 0.08, reverb: 0.3, pan: 0.1 },
+      { wave: "sine", frequency: 2349, fmRatio: 2.76, fmDepth: 1, start: 0.14, duration: 0.3, gain: 0.07, reverb: 0.35, pan: 0.35 },
+      { wave: "noise", frequency: 4800, filter: "highpass", start: 0, duration: 0.03, gain: 0.05, fixedPitch: true }
     ],
     // New stones falling in: a light patter, quiet because it happens often.
     drop: [
@@ -10126,6 +10220,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     // crescent
     strike: "M5.2 3 12 9.8 18.8 3 21 5.2 14.2 12 21 18.8 18.8 21 12 14.2 5.2 21 3 18.8 9.8 12 3 5.2z",
     // crossed blades
+    brass: "M8.1 2.6H15.9L21.4 8.1V15.9L15.9 21.4H8.1L2.6 15.9V8.1zM12 7.2C9.9 7.2 8.9 9 8.9 11.4V13.6L7.7 15.2V15.9H16.3V15.2L15.1 13.6V11.4C15.1 9 14.1 7.2 12 7.2z",
+    // eight-sided coin with a bell cut out (REQ-PCS-012)
     // REQ-PCS-005: the keystone is drawn by keystoneSvg below; this outline (a ring) is its whole shape.
     keystone: "M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"
   };
@@ -10362,7 +10458,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       countEffect("fxSparks", 4);
       const target = flightTarget(pieceType, actorIndex);
       const targetPanel = fighterElements[target.fighter];
-      const targetElement = target.part === "hp" ? mustFind(".hp", targetPanel) : targetPanel.querySelector(`.mana[data-color="${pieceType}"]`);
+      let targetElement = null;
+      if (target.part === "hp") {
+        targetElement = mustFind(".hp", targetPanel);
+      } else if (target.part === "mana") {
+        targetElement = targetPanel.querySelector(`.mana[data-color="${pieceType}"]`);
+      }
       if (targetElement !== null) {
         flyDot(centreOf(element), centreOf(targetElement), pieceType, Math.max(milliseconds, 260));
         countEffect("fxFlights");
@@ -10783,6 +10884,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         await stepPause("fill");
       } else if (event.kind === "mana") {
         renderMana(event.fighter, event.mana);
+      } else if (event.kind === "brass") {
+        const brassLine = event.amount === 1 ? t("1 brass for your bank.") : t("{count} brass for your bank.", { count: event.amount });
+        setStatus(brassLine);
+        appElement.dataset.brass = String(event.brass);
+        appElement.dataset.brassLine = brassLine;
       } else if (event.kind === "damage") {
         renderHp(event.target, event.hp);
         showHit(event.target, event.amount, event.modifier);
@@ -10896,6 +11002,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     mustFind("#camp-eyebrow").textContent = t("Level {level} {hero}", { level: heroLevel.level, hero: tText(HERO_NAME) });
     const freePoints = pointsFree(campaign.hero, heroLevel.level);
     mustFind("#hero-points").textContent = pointsInWords(freePoints);
+    const brassOwned = brassHeld(campaign);
+    mustFind("#camp-bank-coin").innerHTML = gemSvg("brass");
+    mustFind("#camp-bank-count").textContent = String(brassOwned);
+    mustFind("#camp-bank").setAttribute("aria-label", t("Bank: {count} brass", { count: brassOwned }));
     mustFind("#hero-button").dataset.points = String(freePoints);
     mustFind("#hero-button").setAttribute("aria-label", t("Hero: attributes and spells. {points} to spend.", { points: pointsInWords(freePoints) }));
     appElement.dataset.points = String(freePoints);
@@ -11208,6 +11318,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       const item = document.createElement("li");
       item.textContent = t("You have {points} to spend. Open Hero on the map.", { points: pointsInWords(pointsWaiting) });
       gainsElement.append(item);
+    }
+    if (summary.brassGained > 0) {
+      const brassItem = document.createElement("li");
+      brassItem.id = "end-brass";
+      brassItem.textContent = t("Brass for your bank: {count}. Bank: {bank}.", { count: summary.brassGained, bank: campaign.bank });
+      gainsElement.append(brassItem);
     }
     gainsElement.hidden = gainsElement.children.length === 0;
     const endXpElement = mustFind("#end-xp");
