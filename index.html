@@ -1644,6 +1644,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     if (board[first.row][first.col] === board[second.row][second.col]) {
       return false;
     }
+    if (board[first.row][first.col] === KEG || board[second.row][second.col] === KEG) {
+      return true;
+    }
     const firstPiece = board[first.row][first.col];
     const secondPiece = board[second.row][second.col];
     const pieceAfterSwap = (row, col) => {
@@ -1823,7 +1826,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       marks: marksAfter === null ? null : turnGrid(marksAfter, lean, false)
     };
   }
-  function findBlast(board, runs) {
+  function findBlast(board, runs, litKegs = []) {
     const kegs = [];
     const wentOff = /* @__PURE__ */ new Set();
     const light = (row, col) => {
@@ -1833,6 +1836,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       wentOff.add(row * BOARD_SIZE + col);
       kegs.push({ row, col });
     };
+    for (const litKeg of litKegs) {
+      light(litKeg.row, litKeg.col);
+    }
     for (const run of runs) {
       if (run.type !== "strike") {
         continue;
@@ -1871,14 +1877,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const cells = Array.from(blasted).sort((first, second) => first - second).map((key) => ({ row: Math.floor(key / BOARD_SIZE), col: key % BOARD_SIZE }));
     return { kegs, cells };
   }
-  function resolveBoard(board, rng, keystonesFall = false, extras = null) {
+  function resolveBoard(board, rng, keystonesFall = false, extras = null, litKegs = []) {
     const steps = [];
     let currentBoard = board;
     let currentMarks = extras?.marks ?? null;
     let knellCleared = false;
+    let kegsLitByMove = litKegs.filter((cell) => board[cell.row][cell.col] === KEG);
     for (; ; ) {
       const runs = findRuns(currentBoard);
-      if (runs.length === 0) {
+      if (runs.length === 0 && kegsLitByMove.length === 0) {
         break;
       }
       const distinctCells = /* @__PURE__ */ new Map();
@@ -1917,7 +1924,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         }
         counts[type] += keystonesOfType.size;
       }
-      const blast = findBlast(currentBoard, runs);
+      const blast = findBlast(currentBoard, runs, kegsLitByMove);
+      kegsLitByMove = [];
       const blastCounts = emptyCounts();
       for (const cell of blast.cells) {
         const piece = currentBoard[cell.row][cell.col];
@@ -2461,9 +2469,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   };
   var BONUS_TRIALS = [
     { id: "bonusBlight", trial: { kind: "blight", count: 3, most: 20 } },
-    // 25 moves: the computer playing the hero wins about 58% at level 1 (simulation of 2026-12-29, with brass,
+    // 22 moves: the computer playing the hero wins about 56% at level 1 (simulation of 2026-12-30, with kegs that can be
+    // swapped, REQ-PCS-015; 25 moves gave 76% then). Before: 25 moves, about 58% (simulation of 2026-12-29, with brass,
     // great blades and powder kegs on the board; 22 moves gave 58% before brass, 28 moves 54% with brass alone).
-    { id: "bonusSolo", trial: { kind: "solo", moves: 25 } },
+    { id: "bonusSolo", trial: { kind: "solo", moves: 22 } },
     { id: "bonusVeil", trial: { kind: "veil", count: 16, chance: 0.3 } },
     // 6 of every colour: about five moves each; a goal on all mana together was reached in three.
     { id: "bonusRace", trial: { kind: "race", goal: 6 } }
@@ -2737,7 +2746,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The old ford drowned the year the glyph-stones woke. Something with too many teeth now waits where the ferryman used to stand.",
       mapX: 48,
       mapY: 1166,
-      maxHp: 23,
+      maxHp: 22,
       manaCap: 8,
       headStart: 0,
       spellIds: ["venomSpit", "mireSurge"],
@@ -2756,7 +2765,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Reeds grow in a ring here, though no one planted them. Something hums among them, and the water hums back.",
       mapX: 36,
       mapY: 1072,
-      maxHp: 27,
+      maxHp: 26,
       manaCap: 8,
       headStart: 3,
       spellIds: ["reedDart", "marshHymn"],
@@ -2776,7 +2785,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The orchard burned in a single night and has smouldered ever since. Her brood watches from the black branches, and she does not share.",
       mapX: 126,
       mapY: 1100,
-      maxHp: 29,
+      maxHp: 32,
       manaCap: 8,
       headStart: 0,
       spellIds: ["cinderPeck", "carrionFeast"],
@@ -2795,7 +2804,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The tide cut these steps and then forgot them. What climbs them now leaves a white crust on every stone it touches.",
       mapX: 196,
       mapY: 1166,
-      maxHp: 25,
+      maxHp: 24,
       manaCap: 8,
       headStart: 0,
       spellIds: ["brineLash", "saltCrust"],
@@ -2814,7 +2823,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The potters left, but one kiln was never allowed to cool. Its keeper feeds it whatever comes down the path.",
       mapX: 266,
       mapY: 1090,
-      maxHp: 38,
+      maxHp: 40,
       manaCap: 8,
       headStart: 4,
       spellIds: ["kilnBlast", "temper"],
@@ -2834,7 +2843,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The pass was a road once, before the mountain learned to walk. It leans across the path and listens for footsteps.",
       mapX: 176,
       mapY: 1022,
-      maxHp: 31,
+      maxHp: 30,
       manaCap: 10,
       headStart: 4,
       spellIds: ["boulderToss", "grind"],
@@ -2854,7 +2863,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Travellers once left a stone here for luck. The pile has grown tall, and it has started to keep count.",
       mapX: 84,
       mapY: 932,
-      maxHp: 49,
+      maxHp: 52,
       manaCap: 10,
       headStart: 0,
       spellIds: ["stoneTally", "hush"],
@@ -2873,7 +2882,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A granary stands open to the wind, and its rafters are furred with grey wings. The one who spins there has not come down in years.",
       mapX: 36,
       mapY: 840,
-      maxHp: 48,
+      maxHp: 53,
       manaCap: 10,
       headStart: 0,
       spellIds: ["mothSwarm", "siltVeil"],
@@ -2895,7 +2904,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A light still moves behind the chapel's flooded windows. Those who follow it are seen again only as more light.",
       mapX: 152,
       mapY: 862,
-      maxHp: 51,
+      maxHp: 53,
       manaCap: 10,
       headStart: 3,
       spellIds: ["paleFlame", "snuff"],
@@ -2914,7 +2923,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "They cut the great bell from this hillside and left the hole. The keeper still rings the hour, and the hour is always owed.",
       mapX: 246,
       mapY: 928,
-      maxHp: 43,
+      maxHp: 41,
       manaCap: 10,
       headStart: 0,
       spellIds: ["tollBell", "quarryDust"],
@@ -2933,7 +2942,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Rust runs down the gate like tears and has done so since the court went quiet. The one who keeps it has grieved so long that grief is all the gate will open for.",
       mapX: 222,
       mapY: 786,
-      maxHp: 66,
+      maxHp: 67,
       manaCap: 12,
       headStart: 5,
       spellIds: ["gateSlam", "longVigil", "rustTears"],
@@ -2953,7 +2962,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The road to the court is paved with what the court burned. A pilgrim walks it back and forth, and will not let another finish the walk first.",
       mapX: 112,
       mapY: 698,
-      maxHp: 65,
+      maxHp: 64,
       manaCap: 12,
       headStart: 4,
       spellIds: ["emberStaff", "penance"],
@@ -2972,7 +2981,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The court locked its treasure away and then forgot what it was. The sentinel remembers only that the door must stay shut.",
       mapX: 40,
       mapY: 624,
-      maxHp: 87,
+      maxHp: 93,
       manaCap: 12,
       headStart: 4,
       spellIds: ["sealBrand", "lockstep"],
@@ -2992,7 +3001,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Every mirror in the hall shows the court as it was. One reflection has stepped out to greet you, and it bows too well.",
       mapX: 190,
       mapY: 638,
-      maxHp: 89,
+      maxHp: 94,
       manaCap: 12,
       headStart: 0,
       spellIds: ["shardBow", "mirrorTurn"],
@@ -3011,7 +3020,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The heralds' tower fell to the birds long ago. One of them learned the old announcements, and tonight it announces you.",
       mapX: 262,
       mapY: 688,
-      maxHp: 84,
+      maxHp: 86,
       manaCap: 12,
       headStart: 3,
       spellIds: ["heraldCry", "pickClean"],
@@ -3030,7 +3039,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The Regent ruled in a king's name until no one remembered the king. Now the crown sits on nothing, and nothing gives the orders.",
       mapX: 140,
       mapY: 556,
-      maxHp: 95,
+      maxHp: 98,
       manaCap: 14,
       headStart: 6,
       spellIds: ["royalDecree", "mourningVeil", "boneTithe"],
@@ -3049,7 +3058,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "North of the court the ploughland lies open, furrow after furrow, and every furrow was a grave. Something still paces the rows.",
       mapX: 70,
       mapY: 478,
-      maxHp: 93,
+      maxHp: 101,
       manaCap: 14,
       headStart: 3,
       spellIds: ["furrowGrasp", "coldSoil"],
@@ -3068,7 +3077,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A house by the road burns a candle in every window, one for each of the dead who walked past. Its keeper has run out of windows.",
       mapX: 252,
       mapY: 472,
-      maxHp: 130,
+      maxHp: 140,
       manaCap: 14,
       headStart: 4,
       spellIds: ["wickFlare", "tallowMend"],
@@ -3088,7 +3097,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A mill hangs over a dry race, and its wheel turns with no water under it. The miller died years ago; nobody told the wheel.",
       mapX: 150,
       mapY: 404,
-      maxHp: 113,
+      maxHp: 119,
       manaCap: 14,
       headStart: 4,
       spellIds: ["millrace", "grindDown"],
@@ -3107,7 +3116,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A bridge of pale stone crosses the gorge. Its reeve still keeps the ledger: the living pay one coin, and the dead cross free.",
       mapX: 46,
       mapY: 392,
-      maxHp: 142,
+      maxHp: 148,
       manaCap: 14,
       headStart: 3,
       spellIds: ["finalDemand", "ledgerLine"],
@@ -3126,7 +3135,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Off the road a barrow has split like a seed. Thorn grows over the one who sits in it, and steel stops a finger short of him.",
       mapX: 256,
       mapY: 380,
-      maxHp: 103,
+      maxHp: 110,
       manaCap: 14,
       headStart: 3,
       spellIds: ["barrowThorn", "rootMend"],
@@ -3149,7 +3158,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "At the last milestone the road is full from ditch to ditch. Everyone who woke between the throne and the sea stands there in ranks.",
       mapX: 164,
       mapY: 318,
-      maxHp: 85,
+      maxHp: 88,
       manaCap: 16,
       headStart: 5,
       spellIds: ["rankAndFile", "closeRanks", "trample"],
@@ -3170,7 +3179,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The harbour is a bowl of cracked mud with ships on their sides in it. A stone keeper still holds the chain across its mouth.",
       mapX: 214,
       mapY: 246,
-      maxHp: 94,
+      maxHp: 105,
       manaCap: 16,
       headStart: 4,
       spellIds: ["chainLash", "harbourWall"],
@@ -3189,7 +3198,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "On the headland a lamp swings where no lighthouse stands. Broken hulls lie under it, and it still promises a safe channel.",
       mapX: 48,
       mapY: 232,
-      maxHp: 89,
+      maxHp: 92,
       manaCap: 16,
       headStart: 4,
       spellIds: ["falseChannel", "drownTheLight"],
@@ -3211,7 +3220,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The reef stands dry, a cathedral of coral, and the wind in it almost sings. Someone in salt-stiff robes is teaching it one note.",
       mapX: 128,
       mapY: 176,
-      maxHp: 124,
+      maxHp: 129,
       manaCap: 16,
       headStart: 5,
       spellIds: ["upturnedNote", "saltPsalm"],
@@ -3230,7 +3239,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "White rocks, white birds, white bones between them. The largest gull sits on a heap of buckles and coins taken from the walking dead.",
       mapX: 252,
       mapY: 164,
-      maxHp: 140,
+      maxHp: 144,
       manaCap: 16,
       headStart: 4,
       spellIds: ["plunderDive", "brightHoard"],
@@ -3249,7 +3258,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A causeway of black stone runs out over the mud to the water's edge. The figure that bars it wears an ash-grey coat like your own.",
       mapX: 190,
       mapY: 104,
-      maxHp: 167,
+      maxHp: 177,
       manaCap: 16,
       headStart: 5,
       spellIds: ["foundersRebuke", "oldVow", "ashCoat"],
@@ -4390,8 +4399,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Great blade": "Großklinge",
     "Powder keg": "Pulverfass",
     "One broad sword. In a line of blades it wounds like five.": "Ein breites Schwert. In einer Klingenreihe trifft es wie fünf.",
-    "Barrel. Blades cleared beside it blast 3 by 3 around it.": "Fass. Klingen, die daneben abgeräumt werden, sprengen 3 mal 3.",
-    "A powder keg's blast is yours: its mana too, but its blades wound you.": "Die Sprengung gehört dir: auch ihr Mana, doch ihre Klingen treffen dich.",
+    "Barrel. Swap it or clear blades beside it: 3 by 3 blast.": "Fass. Tauschen oder Klingen daneben abräumen: sprengt 3 mal 3.",
+    "Swap a powder keg to set it off: its mana is yours, its blades wound you.": "Tausche ein Pulverfass, dann sprengt es: Mana für dich, Klingen treffen dich.",
     "A powder keg goes off.": "Ein Pulverfass geht hoch.",
     "{count} powder kegs go off.": "{count} Pulverfässer gehen hoch."
   };
@@ -5051,8 +5060,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Great blade": "Grande lame",
     "Powder keg": "Baril",
     "One broad sword. In a line of blades it wounds like five.": "Une large épée. Dans une ligne de lames, elle blesse comme cinq.",
-    "Barrel. Blades cleared beside it blast 3 by 3 around it.": "Baril. Des lames effacées à côté font sauter 3 sur 3 autour.",
-    "A powder keg's blast is yours: its mana too, but its blades wound you.": "L'explosion est à toi : son mana aussi, mais ses lames te blessent.",
+    "Barrel. Swap it or clear blades beside it: 3 by 3 blast.": "Baril. Échange-le ou efface des lames à côté : il saute 3 sur 3.",
+    "Swap a powder keg to set it off: its mana is yours, its blades wound you.": "Échange un baril pour qu'il saute : son mana est à toi, ses lames te blessent.",
     "A powder keg goes off.": "Un baril de poudre explose.",
     "{count} powder kegs go off.": "{count} barils de poudre explosent."
   };
@@ -6427,7 +6436,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const opponentIndex = 1 - actorIndex;
     let earnedExtraTurn = false;
     for (const step of steps) {
-      events.push({ kind: "clear", cells: step.clearedCells, counts: step.counts });
+      if (step.clearedCells.length > 0) {
+        events.push({ kind: "clear", cells: step.clearedCells, counts: step.counts });
+      }
       let manaChanged = false;
       for (const color of MANA_COLORS) {
         const gained = step.counts[color];
@@ -6555,7 +6566,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         nextState.marks = swappedMarks;
       }
       events.push({ kind: "swap", a: action.a, b: action.b, board: cloneBoard(nextState.board), marks: nextState.marks === null ? null : cloneMarks(nextState.marks) });
-      const resolution = resolveBoard(nextState.board, rng, nextState.keystones, boardExtras(nextState));
+      const litKegs = [action.a, action.b].filter((cell) => nextState.board[cell.row][cell.col] === KEG);
+      const resolution = resolveBoard(nextState.board, rng, nextState.keystones, boardExtras(nextState), litKegs);
       nextState.board = resolution.board;
       nextState.marks = resolution.marks;
       knellCleared = resolution.knellCleared;
@@ -6804,7 +6816,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     if (winsAtOnce) {
       score += SCORE_FOR_WINNING_MOVE;
     }
-    const blast = findBlast(swappedBoard, runs);
+    const litKegs = [move.a, move.b].filter((cell) => swappedBoard[cell.row][cell.col] === KEG);
+    const blast = findBlast(swappedBoard, runs, litKegs);
     if (blast.cells.length > 0) {
       let backfire = 0;
       for (const cell of blast.cells) {
@@ -8970,11 +8983,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.43.0";
-  var BUILD_DATE = "2026-12-29";
+  var GAME_VERSION = "0.44.0";
+  var BUILD_DATE = "2026-12-30";
 
   // src/ui/guide-text.js
-  var KEG_HELP_LINE = "A powder keg's blast is yours: its mana too, but its blades wound you.";
+  var KEG_HELP_LINE = "Swap a powder keg to set it off: its mana is yours, its blades wound you.";
   var GLYPH_GLOSSARY_HEADING = "Glyphs";
   var GLYPH_GLOSSARY = [
     { piece: "ember", name: "Ember", meaning: "Red triangle. A line gives ember mana." },
@@ -8986,7 +8999,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     { piece: "keystone", name: "Keystone", meaning: "Four-coloured ring. Completes a line of any mana colour." },
     // REQ-PCS-013, REQ-PCS-014 (owner 2026-12-29): our own two rare pieces.
     { piece: "greatblade", name: "Great blade", meaning: "One broad sword. In a line of blades it wounds like five." },
-    { piece: "keg", name: "Powder keg", meaning: "Barrel. Blades cleared beside it blast 3 by 3 around it." }
+    { piece: "keg", name: "Powder keg", meaning: "Barrel. Swap it or clear blades beside it: 3 by 3 blast." }
   ];
   var BONUS_WIN_LINE = "A win gives 3 experience; a loss or leaving costs nothing.";
   var GUIDE_SECTIONS = [
@@ -10828,8 +10841,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       if (legalMoves.length === 0) {
         return;
       }
-      cellElement(legalMoves[0].a).classList.add("is-hint");
-      cellElement(legalMoves[0].b).classList.add("is-hint");
+      const board = battleState.board;
+      const movesWithoutKeg = legalMoves.filter((move) => board[move.a.row][move.a.col] !== KEG && board[move.b.row][move.b.col] !== KEG);
+      const hintedMove = movesWithoutKeg.length > 0 ? movesWithoutKeg[0] : legalMoves[0];
+      cellElement(hintedMove.a).classList.add("is-hint");
+      cellElement(hintedMove.b).classList.add("is-hint");
       countEffect("fxHints");
     }, HINT_DELAY_MS);
   }
