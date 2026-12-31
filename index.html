@@ -108,7 +108,11 @@ html, body {
 .avatar-emblem .emblem-accent { color: var(--brass); fill: var(--brass); }
 /* the hero's level hangs on the portrait's lower edge */
 .avatar .level-chip { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 5px; font-size: 13px; line-height: 1.2; }
-#fighter-0 .avatar { margin-bottom: 5px; width: 46px; height: 46px; }
+/* owner 2026-12-31: the hero's portrait is as large as the opponent's */
+#fighter-0 .avatar { margin-bottom: 0; width: 62px; height: 62px; }
+#fighter-0 .avatar .level-chip { bottom: -3px; }
+/* the panel's own padding is smaller above and below, so the board's cells keep their 44 px */
+#fighter-0 { padding-block: 4px; }
 #fighter-0 { gap: 6px; }
 #fighter-0 .fighter-row + .fighter-row { column-gap: 6px; }
 /* Measured on 2026-12-31: beside the portrait the quest counter was 13 px too wide. The mana
@@ -116,6 +120,15 @@ html, body {
 #fighter-0 .fighter-body .mana-row { gap: 2px; }
 #fighter-0 .fighter-body .mana { min-width: 30px; }
 #fighter-0 .hero-side .quest-chip { font-size: 12px; padding-inline: 6px; }
+/* Beside the large portrait (owner 2026-12-31) a quest counter has no room beside the mana.
+   Where one is shown, brass and counter share a third line of their own, side by side.
+   Short screens keep the small portraits and the two lines. */
+@media (min-height: 641px) {
+  #fighter-0 .fighter-body { gap: 3px; }
+  #fighter-0 .hero-side:has(.quest-chip:not([hidden])) { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+  #fighter-0 .hero-side .quest-chip:not([hidden]) ~ .battle-brass { font-size: 14px; gap: 4px; }
+  #fighter-0 .hero-side .quest-chip:not([hidden]) ~ .battle-brass .bank-coin { width: 16px; height: 16px; }
+}
 /* Beside the portrait the opponent's spell chips stand under its mana (three lines); the lines
    are set closer, so the board's cells keep their 44 px on an iPhone 14. */
 #fighter-1 .fighter-body { gap: 3px; }
@@ -9079,7 +9092,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.46.0";
+  var GAME_VERSION = "0.46.1";
   var BUILD_DATE = "2026-12-31";
 
   // src/ui/guide-text.js
