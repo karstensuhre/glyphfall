@@ -2565,6 +2565,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   ];
   var DAMAGE_KINDS = ["strike", "ember", "tide", "grove", "gale"];
   var FAVOURED_EXTRA_MANA_CAP = 6;
+  var VESSEL_MANA_PER_TOKEN = 1;
   var ENEMY_KINDS = {
     vermin: {
       id: "vermin",
@@ -2796,10 +2797,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     { id: "edge", name: "Edge", maxRank: 4, perRank: 1, text: "1 more damage per rank each time your blades strike." },
     { id: "focus", name: "Focus", maxRank: 4, perRank: 2, text: "Start each battle with 2 mana of every colour per rank, up to each colour's limit." },
     // REQ-HER-010: the hero's mana limits start low and are raised colour by colour.
-    { id: "emberVessel", name: "Ember vessel", maxRank: 4, perRank: 3, color: "ember", text: "Hold 3 more ember mana per rank." },
-    { id: "tideVessel", name: "Tide vessel", maxRank: 4, perRank: 3, color: "tide", text: "Hold 3 more tide mana per rank." },
-    { id: "groveVessel", name: "Grove vessel", maxRank: 4, perRank: 3, color: "grove", text: "Hold 3 more grove mana per rank." },
-    { id: "galeVessel", name: "Gale vessel", maxRank: 4, perRank: 3, color: "gale", text: "Hold 3 more gale mana per rank." }
+    { id: "emberVessel", name: "Ember vessel", maxRank: 4, perRank: 3, color: "ember", text: "1 more ember mana each time you clear ember glyphs, and hold 3 more, per rank." },
+    { id: "tideVessel", name: "Tide vessel", maxRank: 4, perRank: 3, color: "tide", text: "1 more tide mana each time you clear tide glyphs, and hold 3 more, per rank." },
+    { id: "groveVessel", name: "Grove vessel", maxRank: 4, perRank: 3, color: "grove", text: "1 more grove mana each time you clear grove glyphs, and hold 3 more, per rank." },
+    { id: "galeVessel", name: "Gale vessel", maxRank: 4, perRank: 3, color: "gale", text: "1 more gale mana each time you clear gale glyphs, and hold 3 more, per rank." }
   ];
   var KEEPSAKES = {
     reedCharm: { id: "reedCharm", name: "Reed Charm", text: "6 more life points", maxHp: 6, strikeBonus: 0, startMana: 0 },
@@ -3087,7 +3088,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Every mirror in the hall shows the court as it was. One reflection has stepped out to greet you, and it bows too well.",
       mapX: 190,
       mapY: 638,
-      maxHp: 98,
+      maxHp: 100,
       manaCap: 16,
       headStart: 0,
       spellIds: ["shardBow", "mirrorTurn"],
@@ -3106,7 +3107,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The heralds' tower fell to the birds long ago. One of them learned the old announcements, and tonight it announces you.",
       mapX: 262,
       mapY: 688,
-      maxHp: 86,
+      maxHp: 91,
       manaCap: 16,
       headStart: 3,
       spellIds: ["heraldCry", "pickClean"],
@@ -3125,7 +3126,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The Regent ruled in a king's name until no one remembered the king. Now the crown sits on nothing, and nothing gives the orders.",
       mapX: 140,
       mapY: 556,
-      maxHp: 104,
+      maxHp: 110,
       manaCap: 18,
       headStart: 6,
       spellIds: ["royalDecree", "mourningVeil", "boneTithe"],
@@ -3144,7 +3145,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "North of the court the ploughland lies open, furrow after furrow, and every furrow was a grave. Something still paces the rows.",
       mapX: 70,
       mapY: 478,
-      maxHp: 110,
+      maxHp: 115,
       manaCap: 18,
       headStart: 3,
       spellIds: ["furrowGrasp", "coldSoil"],
@@ -3163,7 +3164,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A house by the road burns a candle in every window, one for each of the dead who walked past. Its keeper has run out of windows.",
       mapX: 252,
       mapY: 472,
-      maxHp: 140,
+      maxHp: 146,
       manaCap: 18,
       headStart: 4,
       spellIds: ["wickFlare", "tallowMend"],
@@ -3183,7 +3184,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A mill hangs over a dry race, and its wheel turns with no water under it. The miller died years ago; nobody told the wheel.",
       mapX: 150,
       mapY: 404,
-      maxHp: 119,
+      maxHp: 137,
       manaCap: 18,
       headStart: 4,
       spellIds: ["millrace", "grindDown"],
@@ -3221,7 +3222,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "Off the road a barrow has split like a seed. Thorn grows over the one who sits in it, and steel stops a finger short of him.",
       mapX: 256,
       mapY: 380,
-      maxHp: 110,
+      maxHp: 113,
       manaCap: 18,
       headStart: 3,
       spellIds: ["barrowThorn", "rootMend"],
@@ -3265,7 +3266,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The harbour is a bowl of cracked mud with ships on their sides in it. A stone keeper still holds the chain across its mouth.",
       mapX: 214,
       mapY: 246,
-      maxHp: 105,
+      maxHp: 108,
       manaCap: 20,
       headStart: 4,
       spellIds: ["chainLash", "harbourWall"],
@@ -3284,7 +3285,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "On the headland a lamp swings where no lighthouse stands. Broken hulls lie under it, and it still promises a safe channel.",
       mapX: 48,
       mapY: 232,
-      maxHp: 92,
+      maxHp: 103,
       manaCap: 20,
       headStart: 4,
       spellIds: ["falseChannel", "drownTheLight"],
@@ -3306,7 +3307,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The reef stands dry, a cathedral of coral, and the wind in it almost sings. Someone in salt-stiff robes is teaching it one note.",
       mapX: 128,
       mapY: 176,
-      maxHp: 129,
+      maxHp: 133,
       manaCap: 20,
       headStart: 5,
       spellIds: ["upturnedNote", "saltPsalm"],
@@ -3325,7 +3326,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "White rocks, white birds, white bones between them. The largest gull sits on a heap of buckles and coins taken from the walking dead.",
       mapX: 252,
       mapY: 164,
-      maxHp: 144,
+      maxHp: 148,
       manaCap: 20,
       headStart: 4,
       spellIds: ["plunderDive", "brightHoard"],
@@ -3344,7 +3345,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "A causeway of black stone runs out over the mud to the water's edge. The figure that bars it wears an ash-grey coat like your own.",
       mapX: 190,
       mapY: 104,
-      maxHp: 184,
+      maxHp: 190,
       manaCap: 20,
       headStart: 5,
       spellIds: ["foundersRebuke", "oldVow", "ashCoat"],
@@ -3362,7 +3363,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       story: "The sea stands off, flat as a plate. Knee-deep at its edge an old man in a nightshirt holds the bell's iron tongue like a sleeping child.",
       mapX: 108,
       mapY: 44,
-      maxHp: 137,
+      maxHp: 156,
       manaCap: 22,
       headStart: 6,
       spellIds: ["sixtyMornings", "postponement", "coldRoom"],
@@ -4020,7 +4021,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "{spent} of {most} tokens spent": "{spent} von {most} Marken vergeben",
     "+{amount} starting life points per token spent.": "+{amount} Start-Lebenspunkte je vergebener Marke.",
     "+{amount} blade damage per token spent.": "+{amount} Klingenschaden je vergebener Marke.",
-    "+{amount} {color} mana limit per token spent.": "+{amount} {color}-Mana-Limit je vergebener Marke.",
+    "+{gain} {color} mana per line, +{amount} limit per token.": "+{gain} {color}-Mana je Reihe, +{amount} Limit je Marke.",
+    "Total +{gain}/+{total}, the most.": "Gesamt +{gain}/+{total}, Höchstwert.",
+    "Total +{gain}/+{total}.": "Gesamt +{gain}/+{total}.",
     "+{amount} starting mana of each colour per token spent.": "+{amount} Startmana jeder Farbe je vergebener Marke.",
     "Total +{total}, the most.": "Gesamt +{total}, Höchstwert.",
     "Total +{total}.": "Gesamt +{total}.",
@@ -4122,7 +4125,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Winning gives experience; so does losing at a place not yet won.": "Siege geben Erfahrung; Niederlagen an noch nicht gewonnenen Orten auch.",
     "Each level gives one token. A spent token stays spent.": "Jede Stufe gibt eine Marke. Eine vergebene Marke bleibt vergeben.",
     "Spells are won at places on the map; take three into battle.": "Zauber gewinnst du an Orten der Karte; nimm drei in den Kampf.",
-    "Each colour of mana has a limit; a token in its vessel raises it.": "Jede Manafarbe hat ein Limit; eine Marke in ihrem Gefäß hebt es.",
+    "A vessel token: 1 more mana per cleared line of its colour, limit +3.": "Eine Marke im Gefäß: 1 Mana mehr je Reihe ihrer Farbe, Limit +3.",
     "The map is tall: scroll up to follow the road.": "Die Karte ist hoch: Blättere nach oben, um der Straße zu folgen.",
     "Where the road forks, either route leads on; both stay open.": "An einer Gabelung führen beide Wege weiter; beide bleiben offen.",
     "Side places (diamonds) hold a quest that earns a keepsake.": "Nebenorte (Rauten) bergen eine Aufgabe, die ein Andenken einbringt.",
@@ -4381,7 +4384,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Each token adds {amount} damage whenever your blades strike.": "Jede Marke gibt {amount} Schaden mehr, wann immer deine Klingen treffen.",
     "Each token starts every battle with {amount} more mana of each colour, never above its limit.": "Jede Marke gibt zu Kampfbeginn {amount} Mana mehr von jeder Farbe, nie über deren Limit.",
     "Vessels": "Gefäße",
-    "One per colour. Each token raises that colour's mana limit by {amount}. A spell that costs more than the limit cannot be cast.": "Eines je Farbe. Jede Marke hebt das Mana-Limit dieser Farbe um {amount}. Ein Zauber, der mehr kostet als das Limit, lässt sich nicht wirken.",
+    "One per colour. Each token gives {gain} more mana whenever you clear a line of that colour, and raises its limit by {amount}.": "Eines je Farbe. Jede Marke gibt {gain} Mana mehr, wenn du eine Reihe dieser Farbe abräumst, und hebt ihr Limit um {amount}.",
     // ----- The Journey page (REQ-SAV-008) and the Saving topic of the help page -----
     "Journey": "Reise",
     "Journey: save to a file, load, start over": "Reise: in Datei sichern, laden, neu beginnen",
@@ -4684,7 +4687,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "{spent} of {most} tokens spent": "{spent} jetons dépensés sur {most}",
     "+{amount} starting life points per token spent.": "+{amount} points de vie de départ par jeton.",
     "+{amount} blade damage per token spent.": "+{amount} dégâts des lames par jeton dépensé.",
-    "+{amount} {color} mana limit per token spent.": "+{amount} à la limite de {color} par jeton dépensé.",
+    "+{gain} {color} mana per line, +{amount} limit per token.": "Par jeton : +{gain} {color} par ligne, limite +{amount}.",
+    "Total +{gain}/+{total}, the most.": "Total +{gain}/+{total}, le maximum.",
+    "Total +{gain}/+{total}.": "Total +{gain}/+{total}.",
     "+{amount} starting mana of each colour per token spent.": "+{amount} mana de départ par couleur et par jeton.",
     "Total +{total}, the most.": "Total +{total}, le maximum.",
     "Total +{total}.": "Total +{total}.",
@@ -4786,7 +4791,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Winning gives experience; so does losing at a place not yet won.": "Gagner donne de l'expérience ; perdre aussi, dans un lieu pas encore gagné.",
     "Each level gives one token. A spent token stays spent.": "Chaque niveau donne un jeton. Un jeton dépensé le reste.",
     "Spells are won at places on the map; take three into battle.": "Les sorts se gagnent dans les lieux de la carte ; prends-en trois au combat.",
-    "Each colour of mana has a limit; a token in its vessel raises it.": "Chaque couleur de mana a une limite ; un jeton dans son vase la relève.",
+    "A vessel token: 1 more mana per cleared line of its colour, limit +3.": "Jeton de vase : 1 mana de plus par ligne effacée de sa couleur, limite +3.",
     "The map is tall: scroll up to follow the road.": "La carte est haute : fais défiler vers le haut pour suivre la route.",
     "Where the road forks, either route leads on; both stay open.": "Là où la route bifurque, chaque voie continue ; les deux restent ouvertes.",
     "Side places (diamonds) hold a quest that earns a keepsake.": "Les lieux secondaires (losanges) ont une quête qui rapporte un souvenir.",
@@ -5045,7 +5050,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Each token adds {amount} damage whenever your blades strike.": "Chaque jeton ajoute {amount} dégât à chaque coup de tes lames.",
     "Each token starts every battle with {amount} more mana of each colour, never above its limit.": "Chaque jeton donne {amount} mana de plus par couleur au début du combat, jamais au-delà de sa limite.",
     "Vessels": "Vases",
-    "One per colour. Each token raises that colour's mana limit by {amount}. A spell that costs more than the limit cannot be cast.": "Un par couleur. Chaque jeton relève de {amount} la limite de mana de cette couleur. Un sort qui coûte plus que la limite ne peut pas être lancé.",
+    "One per colour. Each token gives {gain} more mana whenever you clear a line of that colour, and raises its limit by {amount}.": "Un par couleur. Chaque jeton donne {gain} mana de plus quand tu effaces une ligne de cette couleur, et relève sa limite de {amount}.",
     // ----- The Journey page (REQ-SAV-008) and the Saving topic of the help page -----
     "Journey": "Voyage",
     "Journey: save to a file, load, start over": "Voyage : enregistrer dans un fichier, charger, recommencer",
@@ -6242,6 +6247,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       favours: template.favours ?? null,
       spellIds: template.spellIds.slice(),
       strikeBonus: template.strikeBonus ?? 0,
+      manaBonus: {
+        ember: template.manaBonusByColor?.ember ?? 0,
+        tide: template.manaBonusByColor?.tide ?? 0,
+        grove: template.manaBonusByColor?.grove ?? 0,
+        gale: template.manaBonusByColor?.gale ?? 0
+      },
       resting: {},
       resists: (template.resists ?? []).slice(),
       vulnerable: (template.vulnerable ?? []).slice(),
@@ -6445,6 +6456,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         favours: fighter.favours,
         spellIds: fighter.spellIds.slice(),
         strikeBonus: fighter.strikeBonus,
+        manaBonus: { ...fighter.manaBonus },
         resting: { ...fighter.resting },
         resists: fighter.resists.slice(),
         vulnerable: fighter.vulnerable.slice(),
@@ -6533,8 +6545,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       }
       let manaChanged = false;
       for (const color of MANA_COLORS) {
-        const gained = step.counts[color];
-        if (gained > 0) {
+        const cleared = step.counts[color];
+        if (cleared > 0) {
+          const gained = cleared + actor.manaBonus[color];
           actor.mana[color] = Math.min(actor.manaCaps[color], actor.mana[color] + gained);
           manaChanged = true;
         }
@@ -7265,7 +7278,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       return t("+{amount} blade damage per token spent.", values);
     }
     if (attribute.color) {
-      return t("+{amount} {color} mana limit per token spent.", { ...values, color: tText(attribute.color) });
+      return t("+{gain} {color} mana per line, +{amount} limit per token.", { ...values, gain: VESSEL_MANA_PER_TOKEN, color: tText(attribute.color) });
     }
     return t("+{amount} starting mana of each colour per token spent.", values);
   }
@@ -7273,7 +7286,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const spent = t("{spent} of {most} tokens spent", { spent: pointsSpent2, most: attribute.maxRank });
     const total = attribute.perRank * pointsSpent2;
     const isFull = pointsSpent2 >= attribute.maxRank;
-    const have = pointsSpent2 === 0 ? "" : ` ${isFull ? t("Total +{total}, the most.", { total }) : t("Total +{total}.", { total })}`;
+    let have = "";
+    if (pointsSpent2 > 0 && attribute.color) {
+      const both = { gain: VESSEL_MANA_PER_TOKEN * pointsSpent2, total };
+      have = ` ${isFull ? t("Total +{gain}/+{total}, the most.", both) : t("Total +{gain}/+{total}.", both)}`;
+    } else if (pointsSpent2 > 0) {
+      have = ` ${isFull ? t("Total +{total}, the most.", { total }) : t("Total +{total}.", { total })}`;
+    }
     return { spent, effect: `${perPointSentence(attribute)}${have}` };
   }
   function attributeGuide(attributes) {
@@ -7302,7 +7321,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         {
           id: "vessels",
           name: t("Vessels"),
-          meaning: t("One per colour. Each token raises that colour's mana limit by {amount}. A spell that costs more than the limit cannot be cast.", { amount: vessel.perRank })
+          meaning: t("One per colour. Each token gives {gain} more mana whenever you clear a line of that colour, and raises its limit by {amount}.", { gain: VESSEL_MANA_PER_TOKEN, amount: vessel.perRank })
         }
       ]
     };
@@ -7499,6 +7518,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     return over;
   }
+  function heroManaBonus(build) {
+    const bonus = { ember: 0, tide: 0, grove: 0, gale: 0 };
+    for (const attribute of HERO_ATTRIBUTES) {
+      if (attribute.color) {
+        bonus[attribute.color] = build.attributes[attribute.id] * VESSEL_MANA_PER_TOKEN;
+      }
+    }
+    return bonus;
+  }
   function heroFighterTemplate(build, level) {
     const heroLevel = HERO_LEVELS[level - 1];
     const bonus = { vigor: 0, edge: 0, focus: 0, emberVessel: 0, tideVessel: 0, groveVessel: 0, galeVessel: 0 };
@@ -7514,6 +7542,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       manaCaps: heroManaCaps(build, level),
       spellIds,
       strikeBonus: bonus.edge,
+      // REQ-HER-015: each token in a vessel also brings more mana of its colour.
+      manaBonusByColor: heroManaBonus(build),
       startMana: bonus.focus
     };
   }
@@ -8025,6 +8055,22 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       }
       if (!isIntegerBetween(fighter.strikeBonus, 0, 99)) {
         return false;
+      }
+      if (fighter.manaBonus === void 0) {
+        fighter.manaBonus = { ember: 0, tide: 0, grove: 0, gale: 0 };
+      }
+      if (typeof fighter.manaBonus !== "object" || fighter.manaBonus === null) {
+        return false;
+      }
+      for (const color of MANA_COLORS) {
+        if (!isIntegerBetween(
+          /** @type {Record<string, unknown>} */
+          fighter.manaBonus[color],
+          0,
+          99
+        )) {
+          return false;
+        }
       }
       if (fighter.resting === void 0) {
         fighter.resting = {};
@@ -9092,7 +9138,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.47.0";
+  var GAME_VERSION = "0.48.0";
   var BUILD_DATE = "2026-12-31";
 
   // src/ui/guide-text.js
@@ -9147,7 +9193,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         "Winning gives experience; so does losing at a place not yet won.",
         "Each level gives one token. A spent token stays spent.",
         "Spells are won at places on the map; take three into battle.",
-        "Each colour of mana has a limit; a token in its vessel raises it."
+        "A vessel token: 1 more mana per cleared line of its colour, limit +3."
       ]
     },
     {
