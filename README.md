@@ -9,7 +9,7 @@ This repository holds only the built web app (one page, an app manifest,
 an offline cache and icons). It is written by a build script; do not
 edit the files by hand.
 
-Version of the built game: 0.45.0, built 2026-12-31.
+Version of the built game: 0.46.0, built 2026-12-31.
 
 Play: open the site of this repository in a browser. On an iPhone, in
 Safari, Share and "Add to Home Screen" give an app icon that opens the

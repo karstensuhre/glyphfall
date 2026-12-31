@@ -94,6 +94,35 @@ html, body {
   transition: border-color calc(200ms * var(--speed));
 }
 .fighter.is-active { border-left-color: var(--brass); }
+/* REQ-UI-036: a portrait at the left of each fighter's panel; the rows stand beside it */
+.fighter { flex-direction: row; align-items: center; gap: 8px; }
+.fighter-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.avatar {
+  position: relative; flex: 0 0 auto; width: 48px; height: 48px;
+  border: 1px solid var(--brass); border-radius: 6px; background: #141a22;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.avatar-art, #avatar-1 { overflow: hidden; }
+.avatar-art { width: 100%; height: 100%; border-radius: 5px; }
+.avatar-svg { display: block; width: 100%; height: 100%; }
+.avatar-emblem .emblem-accent { color: var(--brass); fill: var(--brass); }
+/* the hero's level hangs on the portrait's lower edge */
+.avatar .level-chip { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 5px; font-size: 13px; line-height: 1.2; }
+#fighter-0 .avatar { margin-bottom: 5px; width: 46px; height: 46px; }
+#fighter-0 { gap: 6px; }
+#fighter-0 .fighter-row + .fighter-row { column-gap: 6px; }
+/* Measured on 2026-12-31: beside the portrait the quest counter was 13 px too wide. The mana
+   stands a little closer and the counter is written a little smaller, so both fit on one line. */
+#fighter-0 .fighter-body .mana-row { gap: 2px; }
+#fighter-0 .fighter-body .mana { min-width: 30px; }
+#fighter-0 .hero-side .quest-chip { font-size: 12px; padding-inline: 6px; }
+/* Beside the portrait the opponent's spell chips stand under its mana (three lines); the lines
+   are set closer, so the board's cells keep their 44 px on an iPhone 14. */
+#fighter-1 .fighter-body { gap: 3px; }
+#fighter-1 .avatar { width: 62px; height: 62px; }
+#fighter-1 .fighter-row { row-gap: 3px; }
+/* beside the portrait the hero's second row is narrow: what does not fit beside the mana goes below it */
+#fighter-0 .fighter-row + .fighter-row { flex-wrap: wrap; row-gap: 2px; }
 /* A hit shakes the panel by its weight: light, medium or heavy (REQ-UI-014). */
 .fighter.is-hit { animation: hit-flash calc(380ms * var(--speed)); --shake: 4px; }
 .fighter.is-hit[data-hit="medium"] { --shake: 8px; animation-duration: calc(460ms * var(--speed)); }
@@ -982,7 +1011,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       calc(4px + env(safe-area-inset-bottom))
       calc(10px + env(safe-area-inset-left));
   }
-  .fighter { gap: 2px; padding: 4px 8px; }
+  .fighter { gap: 6px; padding: 4px 8px; }
+  /* REQ-UI-036 on a short screen: the rows as close as before the portraits, and small portraits
+     that are no taller than the two rows beside them, so the board keeps its size. */
+  .fighter-body, #fighter-1 .fighter-body { gap: 2px; }
+  .avatar, #fighter-0 .avatar, #fighter-1 .avatar { width: 34px; height: 34px; margin-bottom: 0; border-radius: 4px; }
+  .avatar .level-chip { font-size: 11px; bottom: -4px; padding: 0 3px; }
   .hp { height: 16px; }
   /* The hero's mana limit stands beside the number, not under it. */
   #fighter-0 .mana { align-items: baseline; }
@@ -1056,6 +1090,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   <div id="scene" class="scene" aria-hidden="true"></div>
 
   <section class="fighter" id="fighter-1" aria-label="Enemy" data-i18n-label>
+    <!-- REQ-UI-036: the opponent's portrait, our own placeholder drawing. -->
+    <div class="avatar" id="avatar-1" aria-hidden="true"></div>
+    <div class="fighter-body">
     <div class="fighter-row">
       <!-- The enemy's name opens its page (REQ-UI-017). -->
       <button type="button" class="fighter-name foe-name-button" id="foe-name-button" aria-label="About this opponent" data-i18n-label><span data-role="name"></span><span class="info-mark" aria-hidden="true">i</span></button>
@@ -1064,6 +1101,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     <div class="fighter-row">
       <div class="mana-row" data-role="mana"></div>
       <div class="enemy-spells" id="enemy-spells"></div>
+    </div>
     </div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
     <!-- A warded enemy: whether its ward stands, and what breaks it (REQ-CMB-013). Hangs on the panel's lower edge. -->
@@ -1085,9 +1123,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   </div>
 
   <section class="fighter" id="fighter-0" aria-label="You" data-i18n-label>
+    <!-- REQ-UI-036: the hero's portrait, our own placeholder drawing; the level badge hangs on its lower edge. -->
+    <div class="avatar" id="avatar-0"><div class="avatar-art" id="avatar-0-art" aria-hidden="true"></div><span class="level-chip" id="level-chip"></span></div>
+    <div class="fighter-body">
     <div class="fighter-row">
       <span class="fighter-name" data-role="name"></span>
-      <span class="level-chip" id="level-chip"></span>
       <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"></span></div>
     </div>
     <div class="fighter-row">
@@ -1099,6 +1139,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         <span class="quest-chip" id="quest-chip" hidden></span>
         <span class="battle-brass" id="battle-brass"><span class="bank-coin" id="battle-brass-coin" aria-hidden="true"></span><span id="battle-brass-count">0</span></span>
       </div>
+    </div>
     </div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
   </section>
@@ -7103,6 +7144,23 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return `<svg class="kind-emblem" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="0" aria-hidden="true">${shapes}</svg>`;
   }
 
+  // src/ui/avatar-art.js
+  var AVATAR_COLORS = { night: "#141a22", dusk: "#243242", cloak: "#3a4656", cloakDark: "#232c38", ember: "#e8793a", emberPale: "#ffd9a0", brass: "#b8833a", shade: "#7d8ea3" };
+  var AVATAR_FIELD = 48;
+  function heroAvatarSvg() {
+    const colors = AVATAR_COLORS;
+    return `<svg class="avatar-svg avatar-hero" viewBox="0 0 ${AVATAR_FIELD} ${AVATAR_FIELD}" aria-hidden="true"><defs><radialGradient id="avatar-hero-sky" cx="0.5" cy="0.35" r="0.75"><stop offset="0" stop-color="${colors.dusk}"/><stop offset="1" stop-color="${colors.night}"/></radialGradient><radialGradient id="avatar-hero-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${colors.ember}" stop-opacity="0.55"/><stop offset="1" stop-color="${colors.ember}" stop-opacity="0"/></radialGradient></defs><rect width="${AVATAR_FIELD}" height="${AVATAR_FIELD}" fill="url(#avatar-hero-sky)"/><circle cx="24" cy="19" r="17" fill="url(#avatar-hero-glow)"/><path d="M2 48q2 -15 14 -18h16q12 3 14 18z" fill="${colors.cloak}"/><path d="M24 30v18M16 31q-3 8 -3 17M32 31q3 8 3 17" fill="none" stroke="${colors.cloakDark}" stroke-width="1.4" stroke-linecap="round"/><path d="M24 4q13 3 13 18q0 8 -5 12h-16q-5 -4 -5 -12q0 -15 13 -18z" fill="${colors.cloak}" stroke="${colors.cloakDark}" stroke-width="1"/><path d="M24 9q8 3 8 13q0 6 -3 9h-10q-3 -3 -3 -9q0 -10 8 -13z" fill="#0c1016"/><path d="M18.5 21.5q2 -1.6 4 0q-2 1.4 -4 0zM25.5 21.5q2 -1.6 4 0q-2 1.4 -4 0z" fill="${colors.emberPale}"/><path d="M18.5 21.5q2 -1.6 4 0M25.5 21.5q2 -1.6 4 0" fill="none" stroke="${colors.ember}" stroke-width="0.8" stroke-linecap="round"/><path d="M24 34.5q3 0.4 3 4l1 2.2h-8l1 -2.2q0 -3.6 3 -4z" fill="${colors.brass}" stroke="#5c3d14" stroke-width="0.6"/><circle cx="24" cy="41.6" r="1" fill="${colors.emberPale}"/></svg>`;
+  }
+  function foeAvatarSvg(kindId, lightColor) {
+    const colors = AVATAR_COLORS;
+    const gradientId = `avatar-foe-glow-${kindId ?? "shade"}`;
+    const ground = `<defs><radialGradient id="${gradientId}" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="${lightColor}" stop-opacity="0.5"/><stop offset="1" stop-color="${colors.night}" stop-opacity="0"/></radialGradient></defs><rect width="${AVATAR_FIELD}" height="${AVATAR_FIELD}" fill="${colors.night}"/><rect width="${AVATAR_FIELD}" height="${AVATAR_FIELD}" fill="url(#${gradientId})"/>`;
+    if (kindId !== null && EMBLEM_KIND_IDS.includes(kindId)) {
+      return `<svg class="avatar-svg avatar-foe" viewBox="0 0 ${AVATAR_FIELD} ${AVATAR_FIELD}" aria-hidden="true">${ground}` + kindEmblemSvg(kindId).replace('class="kind-emblem"', 'class="avatar-emblem" x="4" y="4" width="40" height="40" color="#e9e2d0"') + "</svg>";
+    }
+    return `<svg class="avatar-svg avatar-foe" viewBox="0 0 ${AVATAR_FIELD} ${AVATAR_FIELD}" aria-hidden="true">${ground}<path fill-rule="evenodd" d="M24 8q13 0 13 15q0 17 -13 19q-13 -2 -13 -19q0 -15 13 -15zM18.500 21a3.500 2.500 0 1 0 0.010 0zM29.500 21a3.500 2.500 0 1 0 0.010 0z" fill="${colors.shade}"/></svg>`;
+  }
+
   // src/rules/quests.js
   function questText(quest) {
     if (quest.kind === "hpLeft") {
@@ -9021,7 +9079,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.45.0";
+  var GAME_VERSION = "0.46.0";
   var BUILD_DATE = "2026-12-31";
 
   // src/ui/guide-text.js
@@ -10860,6 +10918,22 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     countEffect("fxFalls");
     await hold(motionEnabled ? 900 : 0);
   }
+  var AVATAR_LIGHTS = { ember: "#e8663c", tide: "#55a6e0", grove: "#62b86c", gale: "#f5d327" };
+  function renderAvatars() {
+    const heroArt = mustFind("#avatar-0-art");
+    if (heroArt.childElementCount === 0) {
+      heroArt.innerHTML = heroAvatarSvg();
+    }
+    const place = campaign.practice || campaign.battlePlace === null ? null : placeById(campaign.battlePlace);
+    const kindId = place === null ? null : place.kind;
+    const foeBox = mustFind("#avatar-1");
+    const shownKind = kindId ?? "shade";
+    if (foeBox.dataset.kind !== shownKind) {
+      const light = kindId === null ? "#7d8ea3" : AVATAR_LIGHTS[ENEMY_KINDS[kindId].favours] ?? "#7d8ea3";
+      foeBox.innerHTML = foeAvatarSvg(kindId, light);
+      foeBox.dataset.kind = shownKind;
+    }
+  }
   function renderBattleBrass(amount, gained) {
     const counter = mustFind("#battle-brass");
     const coin = mustFind("#battle-brass-coin");
@@ -11133,6 +11207,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     mustFind("#level-chip").textContent = `Lv ${levelForXp(campaign.xp).level}`;
     mustFind("#level-chip").setAttribute("aria-label", t("Level {level}", { level: levelForXp(campaign.xp).level }));
     renderBattleBrass(battleState.brass, false);
+    renderAvatars();
     renderQuestChip();
     renderMoveCount(battleState);
     renderSpells();
