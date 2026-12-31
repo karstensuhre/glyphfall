@@ -432,13 +432,35 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--parchment-dim); }
 .rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; line-height: 1.35; color: var(--parchment); }
 .small-note { font-size: 12px; color: var(--parchment-dim); }
+/* REQ-HER-014: the hero's level, a filled badge that is easy to find (owner 2026-12-31) */
 .level-chip {
   flex: 0 0 auto;
-  padding: 1px 6px;
-  border: 1px solid var(--brass); border-radius: 3px;
-  font-size: 11px; font-weight: 600; color: var(--brass);
-  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border: 1px solid var(--brass); border-radius: 5px;
+  background: var(--brass);
+  font-size: 14px; font-weight: 700; color: #1a1508; line-height: 1.25;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
 }
+.camp-level-row { display: flex; align-items: center; gap: 8px; }
+.camp-level-row .xp { flex: 1 1 auto; min-width: 0; }
+/* The badge is taller than the bar; it reaches into the gaps above and below, so the map card
+   gets no taller (the map's window is at its smallest on a small phone). */
+.camp-level-row .level-chip { margin-block: -8px; }
+/* the column that holds the brass of the battle and, below it, the quest counter */
+.hero-side { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+.hero-side .battle-brass { order: -1; }
+/* beside a quest counter the brass is written smaller, so the hero panel keeps its height */
+.hero-side .quest-chip:not([hidden]) ~ .battle-brass { font-size: 12px; line-height: 1; gap: 3px; }
+.hero-side .quest-chip:not([hidden]) ~ .battle-brass .bank-coin { width: 13px; height: 13px; }
+/* ... and the counter under it is a little flatter; together they are about as tall as the mana beside them */
+.hero-side:has(.battle-brass) .quest-chip:not([hidden]) { padding-block: 0; line-height: 1.15; }
+.hero-side { gap: 0; }
+/* REQ-HER-014: the brass of this battle, beside the hero's mana */
+.battle-brass { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--brass); font-variant-numeric: tabular-nums; }
+.battle-brass .bank-coin { width: 20px; height: 20px; }
+.battle-brass.is-gaining { animation: brass-gain 500ms ease-out; }
+@keyframes brass-gain { 0% { transform: scale(1); } 35% { transform: scale(1.35); filter: brightness(1.5); } 100% { transform: scale(1); } }
 .level-chip:empty { display: none; }
 /* the quest counter in a side place's battle (REQ-WLD-009): always visible, state by text and outline */
 .quest-chip {
@@ -1070,7 +1092,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     </div>
     <div class="fighter-row">
       <div class="mana-row" data-role="mana"></div>
-      <span class="quest-chip" id="quest-chip" hidden></span>
+      <!-- REQ-HER-014: the brass this battle has brought so far, beside the mana. Where a quest
+           counter is shown, the row has no width to spare (about 10 px at its widest), so the
+           two share a column: the brass above, the counter below. -->
+      <div class="hero-side">
+        <span class="quest-chip" id="quest-chip" hidden></span>
+        <span class="battle-brass" id="battle-brass"><span class="bank-coin" id="battle-brass-coin" aria-hidden="true"></span><span id="battle-brass-count">0</span></span>
+      </div>
     </div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
   </section>
@@ -1091,7 +1119,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         <button type="button" id="lang-button" class="flag-button lang-button" aria-haspopup="dialog"></button>
         <button type="button" id="hero-button" class="quiet-button map-button"><span data-i18n>Hero</span><span class="save-mark" id="hero-points"></span></button>
       </div>
-      <div class="xp" id="camp-xp"><div class="xp-fill"></div></div>
+      <!-- REQ-HER-014: the hero's level as a badge beside the experience bar. -->
+      <div class="camp-level-row">
+        <span class="level-chip" id="camp-level-chip"></span>
+        <div class="xp" id="camp-xp"><div class="xp-fill"></div></div>
+      </div>
       <!-- REQ-HER-013: the bank stands beside the experience line. -->
       <div class="camp-xp-row">
         <p class="small-note" id="camp-xp-text"></p>
@@ -4392,6 +4424,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "1 brass for your bank.": "1 Messing für deine Bank.",
     "{count} brass for your bank.": "{count} Messing für deine Bank.",
     "Bank: {count} brass": "Bank: {count} Messing",
+    // REQ-HER-014: the level badge and the brass of the battle in progress.
+    "Level {level}": "Stufe {level}",
+    "Brass in this battle: {count}": "Messing in diesem Kampf: {count}",
     "Brass for your bank: {count}. Bank: {bank}.": "Messing für deine Bank: {count}. Bank: {bank}.",
     // REQ-PCS-013, REQ-PCS-014: the great blade and the powder keg.
     "great blade": "Großklinge",
@@ -5053,6 +5088,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "1 brass for your bank.": "1 laiton pour ta banque.",
     "{count} brass for your bank.": "{count} laiton pour ta banque.",
     "Bank: {count} brass": "Banque : {count} laiton",
+    // REQ-HER-014: the level badge and the brass of the battle in progress.
+    "Level {level}": "Niveau {level}",
+    "Brass in this battle: {count}": "Laiton dans ce combat : {count}",
     "Brass for your bank: {count}. Bank: {bank}.": "Laiton pour ta banque : {count}. Banque : {bank}.",
     // REQ-PCS-013, REQ-PCS-014: the great blade and the powder keg.
     "great blade": "grande lame",
@@ -8983,8 +9021,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.44.0";
-  var BUILD_DATE = "2026-12-30";
+  var GAME_VERSION = "0.45.0";
+  var BUILD_DATE = "2026-12-31";
 
   // src/ui/guide-text.js
   var KEG_HELP_LINE = "Swap a powder keg to set it off: its mana is yours, its blades wound you.";
@@ -10822,6 +10860,21 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     countEffect("fxFalls");
     await hold(motionEnabled ? 900 : 0);
   }
+  function renderBattleBrass(amount, gained) {
+    const counter = mustFind("#battle-brass");
+    const coin = mustFind("#battle-brass-coin");
+    if (coin.childElementCount === 0) {
+      coin.innerHTML = gemSvg("brass");
+    }
+    mustFind("#battle-brass-count").textContent = String(amount);
+    counter.setAttribute("aria-label", t("Brass in this battle: {count}", { count: amount }));
+    counter.dataset.amount = String(amount);
+    if (gained) {
+      counter.classList.remove("is-gaining");
+      void counter.offsetWidth;
+      counter.classList.add("is-gaining");
+    }
+  }
   var hintTimer = null;
   function cancelHint() {
     if (hintTimer !== null) {
@@ -11078,6 +11131,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     renderWard();
     mustFind("#level-chip").textContent = `Lv ${levelForXp(campaign.xp).level}`;
+    mustFind("#level-chip").setAttribute("aria-label", t("Level {level}", { level: levelForXp(campaign.xp).level }));
+    renderBattleBrass(battleState.brass, false);
     renderQuestChip();
     renderMoveCount(battleState);
     renderSpells();
@@ -11195,6 +11250,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         setStatus(brassLine);
         appElement.dataset.brass = String(event.brass);
         appElement.dataset.brassLine = brassLine;
+        renderBattleBrass(event.brass, true);
       } else if (event.kind === "damage") {
         renderHp(event.target, event.hp);
         showHit(event.target, event.amount, event.modifier);
@@ -11306,6 +11362,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     appElement.dataset.placesWon = campaign.won.join(",");
     appElement.dataset.selectedPlace = selectedPlace;
     mustFind("#camp-eyebrow").textContent = t("Level {level} {hero}", { level: heroLevel.level, hero: tText(HERO_NAME) });
+    mustFind("#camp-level-chip").textContent = `Lv ${heroLevel.level}`;
+    mustFind("#camp-level-chip").setAttribute("aria-label", t("Level {level}", { level: heroLevel.level }));
     const freePoints = pointsFree(campaign.hero, heroLevel.level);
     mustFind("#hero-points").textContent = pointsInWords(freePoints);
     const brassOwned = brassHeld(campaign);
