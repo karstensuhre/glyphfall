@@ -881,6 +881,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .roster-name { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
 .roster-name-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--parchment); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .roster-name-button .info-mark { flex: 0 0 auto; }
+/* REQ-WLD-024: the duels against a defeated opponent: the word over the count. */
+.roster-duel { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 58px; min-height: 44px; padding: 2px 6px; font-size: 11px; line-height: 1.2; }
+.roster-duel-count { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 600; color: var(--parchment); }
+.roster-duel[data-mastered="true"] { border-color: var(--brass); }
+.roster-duel-star { display: inline-block; width: 13px; height: 13px; }
+.roster-duel-star svg { display: block; width: 100%; height: 100%; }
+.practice-entry:disabled { opacity: 0.45; }
 /* Not yet defeated: grey, a question mark in place of the portrait, the name only. */
 .roster-item.is-unknown { border: 1px dashed #36414d; background: none; }
 .roster-item.is-unknown .roster-name, .roster-item.is-unknown .roster-number { color: #7a8794; }
@@ -1319,6 +1326,21 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 
   <!-- The help page: rules and saving. "Back" returns to the map as it was left. -->
   <!-- The Sound page (REQ-UI-030): a switch and a volume slider each for the sound effects and the music. -->
+  <!-- REQ-UI-039: every opponent in the order of appearance; a defeated one shows its portrait and opens its page. -->
+  <div class="overlay" id="roster-overlay" hidden>
+    <div class="overlay-card guide-card" role="dialog" aria-labelledby="roster-title">
+      <div class="camp-head">
+        <div>
+          <h2 id="roster-title" class="camp-title" data-i18n>Opponents</h2>
+        </div>
+        <button type="button" id="roster-back-top" class="quiet-button map-button"><span data-i18n>Back</span></button>
+      </div>
+      <p class="small-note" id="roster-note"></p>
+      <ol class="roster-list" id="roster-list"></ol>
+      <button type="button" id="roster-back" class="primary-button" data-i18n>Back to the map</button>
+    </div>
+  </div>
+
   <!-- REQ-WLD-021: the menu of trials to practise. Its entries are written from the game's places. -->
   <div class="overlay" id="practice-overlay" hidden>
     <div class="overlay-card practice-card" role="dialog" aria-labelledby="practice-title">
@@ -1390,21 +1412,6 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       <p class="small-note" id="tale-note"></p>
       <div class="tale-list" id="tale-list"></div>
       <button type="button" id="tale-back" class="primary-button" data-i18n>Back to the map</button>
-    </div>
-  </div>
-
-  <!-- REQ-UI-039: every opponent in the order of appearance; a defeated one shows its portrait and opens its page. -->
-  <div class="overlay" id="roster-overlay" hidden>
-    <div class="overlay-card guide-card" role="dialog" aria-labelledby="roster-title">
-      <div class="camp-head">
-        <div>
-          <h2 id="roster-title" class="camp-title" data-i18n>Opponents</h2>
-        </div>
-        <button type="button" id="roster-back-top" class="quiet-button map-button"><span data-i18n>Back</span></button>
-      </div>
-      <p class="small-note" id="roster-note"></p>
-      <ol class="roster-list" id="roster-list"></ol>
-      <button type="button" id="roster-back" class="primary-button" data-i18n>Back to the map</button>
     </div>
   </div>
 
@@ -4178,6 +4185,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "After a cast a spell rests for some of your moves.": "Nach dem Wirken ruht ein Zauber einige deiner Züge.",
     "Tap an enemy spell to read what it does.": "Tippe einen Zauber des Gegners an, um zu lesen, was er tut.",
     "Opponents": "Gegner",
+    "Duels": "Duelle",
+    "Duel": "Duell",
+    "Resume the duel": "Duell fortsetzen",
+    "You left a duel unfinished.": "Du hast ein Duell nicht beendet.",
+    "You win the duel after {moves} moves. You gain {xp} experience.": "Du gewinnst das Duell nach {moves} Zügen. Du erhältst {xp} Erfahrung.",
+    "The duel is lost after {moves} moves. It costs nothing.": "Das Duell ist nach {moves} Zügen verloren. Es kostet nichts.",
+    "Duels against {name}: {won} of {all} won": "Duelle gegen {name}: {won} von {all} gewonnen",
+    "Finish the battle in progress first.": "Beende zuerst den laufenden Kampf.",
+    "{name} fights as at its place, under the game's rule. A win gives {xp} experience; a loss costs nothing.": "{name} kämpft wie an seinem Ort, nach der Regel des Spiels. Ein Sieg bringt {xp} Erfahrung; eine Niederlage kostet nichts.",
     "Foes": "Gegner",
     "Foes: every opponent of the journey": "Gegner: alle Gegner der Reise",
     "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} von {all} besiegt. Tippe einen besiegten Gegner an, um mehr zu lesen.",
@@ -4850,6 +4866,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "After a cast a spell rests for some of your moves.": "Une fois lancé, un sort se repose quelques-uns de tes coups.",
     "Tap an enemy spell to read what it does.": "Touche un sort ennemi pour lire ce qu'il fait.",
     "Opponents": "Adversaires",
+    "Duels": "Duels",
+    "Duel": "Duel",
+    "Resume the duel": "Reprendre le duel",
+    "You left a duel unfinished.": "Tu as laissé un duel inachevé.",
+    "You win the duel after {moves} moves. You gain {xp} experience.": "Tu gagnes le duel après {moves} coups. Tu gagnes {xp} d'expérience.",
+    "The duel is lost after {moves} moves. It costs nothing.": "Le duel est perdu après {moves} coups. Il ne coûte rien.",
+    "Duels against {name}: {won} of {all} won": "Duels contre {name} : {won} sur {all} gagnés",
+    "Finish the battle in progress first.": "Termine d'abord le combat en cours.",
+    "{name} fights as at its place, under the game's rule. A win gives {xp} experience; a loss costs nothing.": "{name} combat comme en son lieu, selon la règle du jeu. Une victoire donne {xp} d'expérience ; une défaite ne coûte rien.",
     "Foes": "Ennemis",
     "Foes: every opponent of the journey": "Ennemis : tous les adversaires du voyage",
     "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} sur {all} vaincus. Touche un adversaire vaincu pour en savoir plus.",
@@ -7684,7 +7709,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var SAVE_VERSION = 6;
   var MAX_SAVED_COUNT = 1e6;
   function createCampaign() {
-    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, bonusWins: [], bank: 0, allOpen: false };
+    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, duel: false, bonusWins: [], duelWins: [], bank: 0, allOpen: false };
   }
   function pendingScene(campaign2, placeId, moment) {
     if (campaign2.seen.includes(sceneId(placeId, moment))) {
@@ -7824,7 +7849,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       throw new Error("startBattle: a battle is already in progress");
     }
     const battle = createBattle(seed, heroTemplate(campaign2), enemyTemplate(place));
-    return { ...campaign2, battle, battlePlace: placeId, practice: false, practiceGame: null };
+    return { ...campaign2, battle, battlePlace: placeId, practice: false, practiceGame: null, duel: false };
   }
   var BONUS_WIN_XP = 3;
   function practiceGames() {
@@ -7864,7 +7889,37 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     const hero = heroTemplate(campaign2);
     const battle = createBattle(seed, hero, practiceEnemyTemplate(game, hero));
-    return { ...campaign2, battle, battlePlace: game.placeId, practice: true, practiceGame: game.id };
+    return { ...campaign2, battle, battlePlace: game.placeId, practice: true, practiceGame: game.id, duel: false };
+  }
+  var KINDS_WITHOUT_DUEL = ["solo", "race"];
+  function duelGames() {
+    return practiceGames().filter((game) => !KINDS_WITHOUT_DUEL.includes(game.trial.kind));
+  }
+  function duelKey(placeId, gameId) {
+    return `${placeId}/${gameId}`;
+  }
+  function canDuel(campaign2, placeId) {
+    return campaign2.won.includes(placeId) && PLACES.some((place) => place.id === placeId);
+  }
+  function duelEnemyTemplate(placeId, game) {
+    return { ...enemyTemplate(placeById(placeId)), trial: { ...game.trial } };
+  }
+  function startDuel(campaign2, placeId, gameId, seed) {
+    const game = duelGames().find((candidate) => candidate.id === gameId);
+    if (!game) {
+      throw new Error(`startDuel: there is no duel game ${gameId}`);
+    }
+    if (!canDuel(campaign2, placeId)) {
+      throw new Error(`startDuel: the opponent at ${placeId} is not defeated yet`);
+    }
+    if (campaign2.battle !== null) {
+      throw new Error("startDuel: a battle is already in progress");
+    }
+    const battle = createBattle(seed, heroTemplate(campaign2), duelEnemyTemplate(placeId, game));
+    return { ...campaign2, battle, battlePlace: placeId, practice: true, practiceGame: game.id, duel: true };
+  }
+  function duelsWonAgainst(campaign2, placeId) {
+    return duelGames().filter((game) => campaign2.duelWins.includes(duelKey(placeId, game.id))).length;
   }
   function withBattle(campaign2, battle) {
     return { ...campaign2, battle };
@@ -7899,10 +7954,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         }
       }
       const gameId = campaign2.practiceGame;
-      const firstWin = bonusWon && gameId !== null && !campaign2.bonusWins.includes(gameId);
+      const firstWin = bonusWon && gameId !== null && !campaign2.duel && !campaign2.bonusWins.includes(gameId);
       const bonusWins = firstWin ? [...campaign2.bonusWins, gameId] : campaign2.bonusWins;
+      const wonDuelKey = bonusWon && gameId !== null && campaign2.duel && campaign2.battlePlace !== null ? duelKey(campaign2.battlePlace, gameId) : null;
+      const duelWins = wonDuelKey !== null && !campaign2.duelWins.includes(wonDuelKey) ? [...campaign2.duelWins, wonDuelKey] : campaign2.duelWins;
       return {
-        campaign: { ...campaign2, xp: campaign2.xp + bonusXp, battle: null, battlePlace: null, practice: false, practiceGame: null, bonusWins, bank: bankAfter(campaign2) },
+        campaign: { ...campaign2, xp: campaign2.xp + bonusXp, battle: null, battlePlace: null, practice: false, practiceGame: null, duel: false, bonusWins, duelWins, bank: bankAfter(campaign2) },
         summary: {
           won: bonusWon,
           replay: false,
@@ -7916,6 +7973,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           spellWon: null,
           abandoned: false,
           practice: true,
+          duel: campaign2.duel,
           brassGained: campaign2.battle.brass
         }
       };
@@ -7963,6 +8021,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       ending: campaign2.ending,
       practice: false,
       practiceGame: null,
+      duel: false,
+      duelWins: campaign2.duelWins,
       bonusWins: campaign2.bonusWins,
       bank: bankAfter(campaign2),
       allOpen: campaign2.allOpen
@@ -7980,6 +8040,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         // Only the first victory over the last gate completes the journey.
         journeyComplete: firstVictory && place.id === FINAL_PLACE_ID,
         quest: questOutcome,
+        duel: false,
         spellWon,
         abandoned: false,
         practice: false,
@@ -7995,7 +8056,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return {
       // REQ-WLD-021: an abandoned practice is no defeat.
       // REQ-HER-013: the brass cleared so far is kept, as after any battle.
-      campaign: { ...campaign2, defeats: campaign2.defeats + (campaign2.practice ? 0 : 1), battle: null, battlePlace: null, practice: false, practiceGame: null, bank: bankAfter(campaign2) },
+      campaign: { ...campaign2, defeats: campaign2.defeats + (campaign2.practice ? 0 : 1), battle: null, battlePlace: null, practice: false, practiceGame: null, duel: false, bank: bankAfter(campaign2) },
       summary: {
         won: false,
         replay: !campaign2.practice && placeState(campaign2, campaign2.battlePlace) === "done",
@@ -8009,6 +8070,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         spellWon: null,
         abandoned: true,
         practice: campaign2.practice,
+        duel: campaign2.duel,
         brassGained: campaign2.battle.brass
       }
     };
@@ -8254,8 +8316,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const savedPlace = PLACES.find((candidate) => candidate.id === saved.battlePlace);
     const savedGameId = typeof saved.practiceGame === "string" ? saved.practiceGame : saved.battlePlace;
     const savedGame = saved.practice === true ? practiceGames().find((candidate) => candidate.id === savedGameId) : void 0;
-    const practice = savedGame !== void 0 && savedPlace !== void 0 && savedGame.placeId === savedPlace.id;
-    if (savedPlace) {
+    const savedAsDuel = saved.duel === true;
+    const duel = savedAsDuel && savedGame !== void 0 && savedPlace !== void 0 && won.includes(savedPlace.id) && duelGames().some((game) => game.id === savedGame.id);
+    const practice = !savedAsDuel && savedGame !== void 0 && savedPlace !== void 0 && savedGame.placeId === savedPlace.id;
+    if (savedPlace && !(savedAsDuel && !duel)) {
       const placeIsOpen = practice || won.includes(savedPlace.id) || savedPlace.after.length === 0 || savedPlace.after.some((earlierId) => won.includes(earlierId));
       if (placeIsOpen && isValidBattle(saved.battle) && saved.battle.winner === null && saved.battle.fighters[ENEMY_INDEX].name === savedPlace.name) {
         battle = saved.battle;
@@ -8285,7 +8349,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           battlePlace = null;
         }
         if (battle !== null) {
-          const placeTrial = savedGame && practice ? savedGame.trial : savedPlace.trial ?? null;
+          const placeTrial = savedGame && (practice || duel) ? savedGame.trial : savedPlace.trial ?? null;
           battle.trial = placeTrial === null ? null : { ...placeTrial };
           if (placeTrial === null || !trialUsesMarks(placeTrial)) {
             battle.marks = null;
@@ -8338,6 +8402,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         bonusWins.push(savedId);
       }
     }
+    const duelWins = [];
+    const knownDuelKeys = won.flatMap((placeId) => duelGames().map((game) => duelKey(placeId, game.id)));
+    for (const savedKey of Array.isArray(saved.duelWins) ? saved.duelWins : []) {
+      if (typeof savedKey === "string" && knownDuelKeys.includes(savedKey) && !duelWins.includes(savedKey)) {
+        duelWins.push(savedKey);
+      }
+    }
     return {
       version: SAVE_VERSION,
       xp: saved.xp,
@@ -8351,8 +8422,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       seen,
       ending,
       // Practice is a property of the battle in progress: without one there is none.
-      practice: battle !== null && practice,
-      practiceGame: battle !== null && practice && savedGame ? savedGame.id : null,
+      practice: battle !== null && (practice || duel),
+      practiceGame: battle !== null && (practice || duel) && savedGame ? savedGame.id : null,
+      duel: battle !== null && duel,
+      duelWins,
       bonusWins,
       // REQ-HER-013: journeys saved before the bank existed start it at 0.
       bank: isIntegerBetween(saved.bank, 0, MAX_BANK) ? saved.bank : 0,
@@ -9221,7 +9294,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.50.0";
+  var GAME_VERSION = "0.51.0";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -10810,7 +10883,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return fixedSeed === null ? randomSeed() : fixedSeed + campaign.victories + campaign.defeats;
   }
   function defaultPlace() {
-    if (campaign.practice) {
+    if (campaign.practice && !campaign.duel) {
       return PLACES[0].id;
     }
     return campaign.battlePlace ?? suggestedPlace(campaign).id;
@@ -11066,7 +11139,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     if (heroArt.childElementCount === 0) {
       heroArt.innerHTML = heroAvatarSvg();
     }
-    const place = campaign.practice || campaign.battlePlace === null ? null : placeById(campaign.battlePlace);
+    const place = campaign.practice && !campaign.duel || campaign.battlePlace === null ? null : placeById(campaign.battlePlace);
     const kindId = place === null ? null : place.kind;
     const foeBox = mustFind("#avatar-1");
     const shownKind = kindId ?? "shade";
@@ -11658,7 +11731,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       campButton.textContent = t("Fight {name}", { name: tText(place.name) });
     }
     if (battleInProgress) {
-      campButton.textContent = campaign.practice ? t("Resume the bonus game") : t("Resume the battle");
+      campButton.textContent = campaign.duel ? t("Resume the duel") : campaign.practice ? t("Resume the bonus game") : t("Resume the battle");
     }
     if (campButton instanceof HTMLButtonElement) {
       campButton.disabled = selectedState === "locked" && !battleInProgress;
@@ -11666,7 +11739,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const questShown = !questElement.hidden;
     rewardElement.hidden = questShown && battleInProgress;
     mustFind("#practice-button").hidden = battleInProgress || practiceGames().length === 0;
-    mustFind("#camp-text").textContent = battleInProgress ? campaign.practice ? t("You left a bonus game unfinished.") : t("You left this fight unfinished.") : isJourneyComplete(campaign) && !questShown ? `${campaign.ending === null ? "" : `${tText(endingById(campaign.ending).title)}. `}${t("The road is clear: {victories} victories, {defeats} defeats.", { victories: campaign.victories, defeats: campaign.defeats })}` : "";
+    mustFind("#camp-text").textContent = battleInProgress ? campaign.duel ? t("You left a duel unfinished.") : campaign.practice ? t("You left a bonus game unfinished.") : t("You left this fight unfinished.") : isJourneyComplete(campaign) && !questShown ? `${campaign.ending === null ? "" : `${tText(endingById(campaign.ending).title)}. `}${t("The road is clear: {victories} victories, {defeats} defeats.", { victories: campaign.victories, defeats: campaign.defeats })}` : "";
     mustFind("#camp-save-note").hidden = savingWorks;
     mustFind("#save-warning").hidden = savingWorks;
   }
@@ -11868,10 +11941,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       return;
     }
     const player = battleState.fighters[PLAYER_INDEX];
-    mustFind("#end-eyebrow").textContent = summary.practice ? t("Bonus game") : summary.won ? t("Victory") : summary.abandoned ? t("Abandoned") : t("Defeat");
+    mustFind("#end-eyebrow").textContent = summary.duel ? t("Duel") : summary.practice ? t("Bonus game") : summary.won ? t("Victory") : summary.abandoned ? t("Abandoned") : t("Defeat");
     const fallenName = tText(summary.enemyName);
     mustFind("#end-title").textContent = summary.won ? summary.journeyComplete ? t("The road is clear") : summary.replay ? t("{name} falls again", { name: fallenName }) : t("{name} falls", { name: fallenName }) : t("{name} stands", { name: fallenName });
-    mustFind("#end-text").textContent = summary.practice ? summary.won ? t("You win the bonus game after {moves} moves. You gain {xp} experience.", { moves: player.actionsTaken, xp: summary.xpGained }) : t("The bonus game is lost after {moves} moves. It costs nothing.", { moves: player.actionsTaken }) : summary.abandoned ? t("You leave the field. It counts as a defeat, and an abandoned battle teaches nothing: you gain 0 experience.") : summary.won ? t("You stand with {hp} of {maxHp} life points after {moves} moves. You gain {xp} experience.", { hp: player.hp, maxHp: player.maxHp, moves: player.actionsTaken, xp: summary.xpGained }) : summary.replay ? t("You are beaten back. A lost rematch teaches nothing: you gain 0 experience.") : t("You are beaten back, but wiser: you gain {xp} experience. {name} will be waiting.", { xp: summary.xpGained, name: fallenName });
+    mustFind("#end-text").textContent = summary.duel ? summary.won ? t("You win the duel after {moves} moves. You gain {xp} experience.", { moves: player.actionsTaken, xp: summary.xpGained }) : t("The duel is lost after {moves} moves. It costs nothing.", { moves: player.actionsTaken }) : summary.practice ? summary.won ? t("You win the bonus game after {moves} moves. You gain {xp} experience.", { moves: player.actionsTaken, xp: summary.xpGained }) : t("The bonus game is lost after {moves} moves. It costs nothing.", { moves: player.actionsTaken }) : summary.abandoned ? t("You leave the field. It counts as a defeat, and an abandoned battle teaches nothing: you gain 0 experience.") : summary.won ? t("You stand with {hp} of {maxHp} life points after {moves} moves. You gain {xp} experience.", { hp: player.hp, maxHp: player.maxHp, moves: player.actionsTaken, xp: summary.xpGained }) : summary.replay ? t("You are beaten back. A lost rematch teaches nothing: you gain 0 experience.") : t("You are beaten back, but wiser: you gain {xp} experience. {name} will be waiting.", { xp: summary.xpGained, name: fallenName });
     const gainsElement = mustFind("#end-gains");
     gainsElement.textContent = "";
     if (summary.spellWon !== null) {
@@ -12576,6 +12649,30 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         nameElement.setAttribute("aria-label", t("{name}: not yet defeated", { name: enemyName }));
       }
       itemElement.append(numberElement, portraitElement, nameElement);
+      if (entry.defeated) {
+        const duelsWon = duelsWonAgainst(campaign, entry.placeId);
+        const duelsInAll = duelGames().length;
+        const duelButton = document.createElement("button");
+        duelButton.type = "button";
+        duelButton.className = "quiet-button roster-duel";
+        duelButton.dataset.won = String(duelsWon);
+        duelButton.dataset.mastered = duelsWon === duelsInAll ? "true" : "false";
+        duelButton.innerHTML = `<span class="roster-duel-word"></span><span class="roster-duel-count"></span>`;
+        mustFind(".roster-duel-word", duelButton).textContent = t("Duels");
+        mustFind(".roster-duel-count", duelButton).innerHTML = `${duelsWon}/${duelsInAll}${duelsWon === duelsInAll ? `<span class="roster-duel-star" aria-hidden="true">${WON_STAR_SVG}</span>` : ""}`;
+        duelButton.setAttribute("aria-label", t("Duels against {name}: {won} of {all} won", { name: enemyName, won: duelsWon, all: duelsInAll }));
+        duelButton.addEventListener("click", () => {
+          playSound("swap");
+          renderPracticeMenu(entry.placeId);
+          mustFind("#practice-note").textContent = campaign.battle !== null ? t("Finish the battle in progress first.") : t("{name} fights as at its place, under the game's rule. A win gives {xp} experience; a loss costs nothing.", { name: enemyName, xp: BONUS_WIN_XP });
+          for (const menuEntry of document.querySelectorAll("#practice-list .practice-entry")) {
+            menuEntry.disabled = campaign.battle !== null;
+          }
+          practiceOverlay.hidden = false;
+          mustFind("#practice-back-top").focus();
+        });
+        itemElement.append(duelButton);
+      }
       listElement.append(itemElement);
     }
   }
@@ -12706,7 +12803,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       return;
     }
     soundPlayer.unlock();
-    if (campaign.practice) {
+    if (campaign.practice && !campaign.duel) {
       setStatus(t("A shade: as strong as you, without spells or traits."));
       return;
     }
@@ -12775,10 +12872,14 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   });
   var practiceOverlay = mustFind("#practice-overlay");
   var WON_STAR_SVG = '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.4l-6.1 3.4 1.4-6.8L2.2 9.3l6.9-.8z" fill="#d1a849" stroke="#1a1508" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-  function renderPracticeMenu() {
+  var menuDuelPlace = null;
+  function renderPracticeMenu(duelPlaceId) {
+    menuDuelPlace = duelPlaceId;
+    practiceOverlay.dataset.duel = duelPlaceId ?? "";
+    mustFind("#practice-title").textContent = duelPlaceId === null ? t("Bonus games") : t("Duels");
     const listElement = mustFind("#practice-list");
     listElement.textContent = "";
-    for (const game of practiceGames()) {
+    for (const game of duelPlaceId === null ? practiceGames() : duelGames()) {
       const entry = document.createElement("button");
       entry.type = "button";
       entry.className = "quiet-button practice-entry";
@@ -12791,7 +12892,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       noteElement.className = "practice-what";
       noteElement.textContent = trialNote(game.trial);
       entry.append(nameElement, noteElement);
-      const isWon = campaign.bonusWins.includes(game.id);
+      const isWon = duelPlaceId === null ? campaign.bonusWins.includes(game.id) : campaign.duelWins.includes(duelKey(duelPlaceId, game.id));
       entry.dataset.won = isWon ? "true" : "false";
       if (isWon) {
         const starElement = document.createElement("span");
@@ -12806,9 +12907,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           return;
         }
         soundPlayer.unlock();
-        campaign = startPractice(campaign, game.id, nextBattleSeed());
+        campaign = duelPlaceId === null ? startPractice(campaign, game.id, nextBattleSeed()) : startDuel(campaign, duelPlaceId, game.id, nextBattleSeed());
         saveCampaign();
         practiceOverlay.hidden = true;
+        rosterOverlay.hidden = true;
         beginFight();
       });
       listElement.append(entry);
@@ -12816,7 +12918,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
   mustFind("#practice-button").addEventListener("click", () => {
     soundPlayer.unlock();
-    renderPracticeMenu();
+    renderPracticeMenu(null);
     mustFind("#practice-note").textContent = t("Each is a fight against a shade as strong as you. A win gives {xp} experience; a loss costs nothing.", { xp: BONUS_WIN_XP });
     practiceOverlay.hidden = false;
     mustFind("#practice-back-top").focus();
@@ -12824,6 +12926,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   for (const backButtonId of ["#practice-back-top", "#practice-back"]) {
     mustFind(backButtonId).addEventListener("click", () => {
       practiceOverlay.hidden = true;
+      if (menuDuelPlace !== null) {
+        const returnPlace = menuDuelPlace;
+        renderRoster();
+        const duelButton = document.querySelector(`#roster-list .roster-item[data-place="${returnPlace}"] .roster-duel`);
+        (duelButton instanceof HTMLElement ? duelButton : mustFind("#roster-back-top")).focus({ preventScroll: true });
+        return;
+      }
       mustFind("#practice-button").focus();
     });
   }
