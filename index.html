@@ -908,6 +908,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .roster-duel-star svg { display: block; width: 100%; height: 100%; }
 .practice-entry:disabled { opacity: 0.45; }
 /* Not yet defeated: grey, a question mark in place of the portrait, the name only. */
+/* REQ-UI-040: an opponent that can be fought now: shown in full, framed in brass, marked "Next". */
+.roster-item.is-current { border-color: var(--brass); }
+.roster-now { flex: 0 0 auto; margin-left: auto; padding: 2px 8px; border: 1px solid var(--brass); border-radius: 999px; font-size: 12px; color: var(--brass); }
 .roster-item.is-unknown { border: 1px dashed #36414d; background: none; }
 .roster-item.is-unknown .roster-name, .roster-item.is-unknown .roster-number { color: #7a8794; }
 .roster-item.is-unknown .roster-portrait { border-color: #56616d; color: #7a8794; font-family: var(--font-display); font-size: 22px; }
@@ -4266,7 +4269,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Once in a game, a blow that would beat you leaves 1 life point.": "Einmal je Spiel lässt dir ein tödlicher Treffer 1 Lebenspunkt.",
     "Foes": "Gegner",
     "Foes: every opponent of the journey": "Gegner: alle Gegner der Reise",
-    "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} von {all} besiegt. Tippe einen besiegten Gegner an, um mehr zu lesen.",
+    "{won} of {all} defeated. Tap a defeated or current opponent to read about it.": "{won} von {all} besiegt. Tippe einen besiegten oder aktuellen Gegner an, um mehr zu lesen.",
+    "Up next": "Nächster",
+    "{name}, not yet defeated: read about this opponent": "{name}, noch nicht besiegt: mehr über diesen Gegner lesen",
     "{name}: read about this opponent": "{name}: mehr über diesen Gegner",
     "{name}: not yet defeated": "{name}: noch nicht besiegt",
     "Each kind takes half of one sort of damage, one and a half times another.": "Jede Art erleidet von einer Schadenssorte die Hälfte, von einer das Anderthalbfache.",
@@ -4979,7 +4984,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Once in a game, a blow that would beat you leaves 1 life point.": "Une fois par partie, un coup fatal te laisse 1 point de vie.",
     "Foes": "Ennemis",
     "Foes: every opponent of the journey": "Ennemis : tous les adversaires du voyage",
-    "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} sur {all} vaincus. Touche un adversaire vaincu pour en savoir plus.",
+    "{won} of {all} defeated. Tap a defeated or current opponent to read about it.": "{won} sur {all} vaincus. Touche un adversaire vaincu ou actuel pour en savoir plus.",
+    "Up next": "Prochain",
+    "{name}, not yet defeated: read about this opponent": "{name}, pas encore vaincu : en savoir plus sur cet adversaire",
     "{name}: read about this opponent": "{name} : en savoir plus",
     "{name}: not yet defeated": "{name} : pas encore vaincu",
     "Each kind takes half of one sort of damage, one and a half times another.": "Chaque espèce subit la moitié d'un type de dégâts, une fois et demie un autre.",
@@ -7406,11 +7413,16 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   // src/rules/roster.js
   function enemyRoster(campaign2) {
     const wonPlaceIds = new Set(campaign2.won);
-    return PLACES.map((place, index) => ({
-      placeId: place.id,
-      number: index + 1,
-      defeated: wonPlaceIds.has(place.id)
-    }));
+    return PLACES.map((place, index) => {
+      const isDefeated = wonPlaceIds.has(place.id);
+      const isOpen = campaign2.allOpen === true || place.after.length === 0 || place.after.some((earlierId) => wonPlaceIds.has(earlierId));
+      return {
+        placeId: place.id,
+        number: index + 1,
+        defeated: isDefeated,
+        current: !isDefeated && isOpen
+      };
+    });
   }
   function defeatedCount(roster) {
     return roster.filter((entry) => entry.defeated).length;
@@ -9549,7 +9561,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.52.1";
+  var GAME_VERSION = "0.53.0";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -12960,14 +12972,16 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var rosterOverlay = mustFind("#roster-overlay");
   function renderRoster() {
     const roster = enemyRoster(campaign);
-    mustFind("#roster-note").textContent = t("{won} of {all} defeated. Tap a defeated opponent to read about it.", { won: defeatedCount(roster), all: roster.length });
+    mustFind("#roster-note").textContent = t("{won} of {all} defeated. Tap a defeated or current opponent to read about it.", { won: defeatedCount(roster), all: roster.length });
     const listElement = mustFind("#roster-list");
     listElement.textContent = "";
     for (const entry of roster) {
       const place = placeById(entry.placeId);
       const itemElement = document.createElement("li");
-      itemElement.className = entry.defeated ? "roster-item is-defeated" : "roster-item is-unknown";
+      const isShown = entry.defeated || entry.current;
+      itemElement.className = entry.defeated ? "roster-item is-defeated" : entry.current ? "roster-item is-current" : "roster-item is-unknown";
       itemElement.dataset.place = entry.placeId;
+      itemElement.dataset.current = entry.current ? "yes" : "no";
       itemElement.dataset.defeated = entry.defeated ? "yes" : "no";
       const numberElement = document.createElement("span");
       numberElement.className = "roster-number";
@@ -12975,7 +12989,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       const portraitElement = document.createElement("span");
       portraitElement.className = "roster-portrait";
       portraitElement.setAttribute("aria-hidden", "true");
-      if (entry.defeated) {
+      if (isShown) {
         const light = AVATAR_LIGHTS[ENEMY_KINDS[place.kind].favours] ?? "#7d8ea3";
         portraitElement.innerHTML = foeAvatarSvg(place.kind, light);
       } else {
@@ -12983,13 +12997,13 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       }
       const enemyName = tText(place.name);
       let nameElement;
-      if (entry.defeated) {
+      if (isShown) {
         const nameButton = document.createElement("button");
         nameButton.type = "button";
         nameButton.className = "roster-name roster-name-button";
         nameButton.innerHTML = `<span data-role="name"></span><span class="info-mark" aria-hidden="true">i</span>`;
         mustFind('[data-role="name"]', nameButton).textContent = enemyName;
-        nameButton.setAttribute("aria-label", t("{name}: read about this opponent", { name: enemyName }));
+        nameButton.setAttribute("aria-label", entry.current ? t("{name}, not yet defeated: read about this opponent", { name: enemyName }) : t("{name}: read about this opponent", { name: enemyName }));
         nameButton.addEventListener("click", () => {
           playSound("swap");
           showFoePage(entry.placeId, nameButton);
@@ -13002,6 +13016,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         nameElement.setAttribute("aria-label", t("{name}: not yet defeated", { name: enemyName }));
       }
       itemElement.append(numberElement, portraitElement, nameElement);
+      if (entry.current) {
+        const nowElement = document.createElement("span");
+        nowElement.className = "roster-now";
+        nowElement.textContent = t("Up next");
+        itemElement.append(nowElement);
+      }
       if (entry.defeated) {
         const duelsWon = duelsWonAgainst(campaign, entry.placeId);
         const duelsInAll = duelGames().length;
