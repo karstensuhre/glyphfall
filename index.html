@@ -441,6 +441,25 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .camp-xp-row .small-note { margin: 0; min-width: 0; }
 .bank-chip { margin: 0; flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--brass); font-variant-numeric: tabular-nums; }
 .bank-coin { display: inline-flex; width: 18px; height: 18px; }
+/* REQ-SHP-001: on the map the bank is a button that opens the shop; its touch area reaches beyond its frame. */
+/* No extra height: the row stays as low as it was with the plain count. */
+.bank-button { position: relative; padding: 0 9px; margin-block: -2px; line-height: 1.3; border: 1px solid var(--brass); border-radius: 999px; background: rgba(209, 168, 73, 0.1); font-family: var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bank-button::after { content: ""; position: absolute; inset: -13px -6px; }
+.bank-shop-word { font-weight: 400; color: var(--parchment); }
+.shop-bank { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--brass); font-variant-numeric: tabular-nums; }
+.shop-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.shop-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border: 1px solid #2c3743; border-radius: 8px; background: rgba(0, 0, 0, 0.18); }
+.shop-item[data-status="owned"] { border-color: var(--brass); }
+.shop-item[data-status="needsEarlier"] { opacity: 0.55; }
+.shop-words { flex: 1 1 auto; min-width: 0; }
+.shop-name { margin: 0; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.06em; color: var(--brass); }
+.shop-text { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--parchment); }
+.shop-action { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 76px; min-height: 44px; padding: 2px 8px; font-size: 13px; line-height: 1.15; white-space: normal; text-align: center; }
+.shop-action .bank-coin { width: 16px; height: 16px; }
+.shop-action:disabled { opacity: 0.45; }
+.shop-action[data-pending="true"] { border-color: var(--brass); color: var(--brass); }
+.shop-action[data-worn="true"] { border-color: var(--brass); color: var(--brass); }
+.shop-owned { flex: 0 0 auto; min-width: 76px; text-align: center; font-size: 13px; color: var(--brass); }
 .bank-coin svg { width: 100%; height: 100%; }
 
 /* ---------- player spells ---------- */
@@ -1059,6 +1078,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
    two thirds of the screen's height (seen on 2026-12-28: about 393 by 565).
    The panels then give their spare height to the board and to the map. */
 @media (max-height: 640px) {
+  /* The shop's word gives way on a short screen; coin and count stay the button. */
+  .bank-shop-word { display: none; }
   #app {
     gap: 4px;
     padding:
@@ -1230,7 +1251,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       <!-- REQ-HER-013: the bank stands beside the experience line. -->
       <div class="camp-xp-row">
         <p class="small-note" id="camp-xp-text"></p>
-        <p class="bank-chip" id="camp-bank"><span class="bank-coin" id="camp-bank-coin" aria-hidden="true"></span><span id="camp-bank-count">0</span></p>
+        <!-- REQ-SHP-001: the bank is the shop's door. -->
+        <button type="button" class="bank-chip bank-button" id="camp-bank"><span class="bank-shop-word" data-i18n>Shop</span><span class="bank-coin" id="camp-bank-coin" aria-hidden="true"></span><span id="camp-bank-count">0</span></button>
       </div>
       <div class="map" id="map" tabindex="0" aria-label="World map. Scroll up to follow the road." data-i18n-label>
         <!-- REQ-WLD-021: the bonus games, a round red button that stays in the map's upper right corner while the map scrolls. -->
@@ -1326,6 +1348,22 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 
   <!-- The help page: rules and saving. "Back" returns to the map as it was left. -->
   <!-- The Sound page (REQ-UI-030): a switch and a volume slider each for the sound effects and the music. -->
+  <!-- REQ-SHP-001: the brass shop. Its items are written from the game's rules. -->
+  <div class="overlay" id="shop-overlay" hidden>
+    <div class="overlay-card guide-card" role="dialog" aria-labelledby="shop-title">
+      <div class="camp-head">
+        <div>
+          <h2 id="shop-title" class="camp-title" data-i18n>Shop</h2>
+        </div>
+        <button type="button" id="shop-back-top" class="quiet-button map-button"><span data-i18n>Back</span></button>
+      </div>
+      <p class="small-note" id="shop-note"></p>
+      <p class="shop-bank" id="shop-bank" role="status"></p>
+      <div class="shop-list" id="shop-list"></div>
+      <button type="button" id="shop-back" class="primary-button" data-i18n>Back to the map</button>
+    </div>
+  </div>
+
   <!-- REQ-UI-039: every opponent in the order of appearance; a defeated one shows its portrait and opens its page. -->
   <div class="overlay" id="roster-overlay" hidden>
     <div class="overlay-card guide-card" role="dialog" aria-labelledby="roster-title">
@@ -4194,6 +4232,38 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Duels against {name}: {won} of {all} won": "Duelle gegen {name}: {won} von {all} gewonnen",
     "Finish the battle in progress first.": "Beende zuerst den laufenden Kampf.",
     "{name} fights as at its place, under the game's rule. A win gives {xp} experience; a loss costs nothing.": "{name} kämpft wie an seinem Ort, nach der Regel des Spiels. Ein Sieg bringt {xp} Erfahrung; eine Niederlage kostet nichts.",
+    "Shop": "Laden",
+    "Owned": "Gekauft",
+    "Worn": "Getragen",
+    "Wear": "Tragen",
+    "Shop. Bank: {count} brass": "Laden. Bank: {count} Messing",
+    "Your Last Ember holds: 1 life point left.": "Deine Letzte Glut hält: 1 Lebenspunkt bleibt.",
+    "Powers for duels and bonus games. On the journey's road they do not work. What is spent stays spent.": "Kräfte für Duelle und Bonusspiele. Auf dem Weg der Reise wirken sie nicht. Ausgegeben bleibt ausgegeben.",
+    "Spend {price}?": "{price} ausgeben?",
+    "Spend {price} brass on {name}? Tap again to buy.": "{price} Messing für {name} ausgeben? Zum Kaufen erneut tippen.",
+    "Buy {name} for {price} brass": "{name} für {price} Messing kaufen",
+    "Lucky Line I": "Glücksreihe I",
+    "Lucky Line II": "Glücksreihe II",
+    "Lucky Line III": "Glücksreihe III",
+    "A swap that earns no extra turn gives one with a chance of 10 in 100.": "Ein Tausch ohne Extrazug bringt mit 10 zu 100 doch einen.",
+    "The chance of the Lucky Line rises to 20 in 100.": "Die Chance der Glücksreihe steigt auf 20 zu 100.",
+    "The chance of the Lucky Line rises to 30 in 100.": "Die Chance der Glücksreihe steigt auf 30 zu 100.",
+    "Charm against Blades": "Amulett gegen Klingen",
+    "Charm against Ember": "Amulett gegen Glut",
+    "Charm against Tide": "Amulett gegen Flut",
+    "Charm against Grove": "Amulett gegen Hain",
+    "Charm against Gale": "Amulett gegen Sturm",
+    "Worn, it halves the damage of blades.": "Getragen halbiert es den Schaden von Klingen.",
+    "Worn, it halves the damage of ember spells.": "Getragen halbiert es den Schaden von Glutzaubern.",
+    "Worn, it halves the damage of tide spells.": "Getragen halbiert es den Schaden von Flutzaubern.",
+    "Worn, it halves the damage of grove spells.": "Getragen halbiert es den Schaden von Hainzaubern.",
+    "Worn, it halves the damage of gale spells.": "Getragen halbiert es den Schaden von Sturmzaubern.",
+    "Full Vessels": "Volle Gefäße",
+    "You start with 3 more mana of every colour.": "Du beginnst mit 3 Mana mehr von jeder Farbe.",
+    "Damp Fuse": "Feuchte Lunte",
+    "A powder keg's backfire wounds you for half.": "Der Rückschlag eines Pulverfasses trifft dich nur halb.",
+    "Last Ember": "Letzte Glut",
+    "Once in a game, a blow that would beat you leaves 1 life point.": "Einmal je Spiel lässt dir ein tödlicher Treffer 1 Lebenspunkt.",
     "Foes": "Gegner",
     "Foes: every opponent of the journey": "Gegner: alle Gegner der Reise",
     "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} von {all} besiegt. Tippe einen besiegten Gegner an, um mehr zu lesen.",
@@ -4875,6 +4945,38 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Duels against {name}: {won} of {all} won": "Duels contre {name} : {won} sur {all} gagnés",
     "Finish the battle in progress first.": "Termine d'abord le combat en cours.",
     "{name} fights as at its place, under the game's rule. A win gives {xp} experience; a loss costs nothing.": "{name} combat comme en son lieu, selon la règle du jeu. Une victoire donne {xp} d'expérience ; une défaite ne coûte rien.",
+    "Shop": "Boutique",
+    "Owned": "Acquis",
+    "Worn": "Porté",
+    "Wear": "Porter",
+    "Shop. Bank: {count} brass": "Boutique. Banque : {count} laiton",
+    "Your Last Ember holds: 1 life point left.": "Ta Dernière Braise tient : il te reste 1 point de vie.",
+    "Powers for duels and bonus games. On the journey's road they do not work. What is spent stays spent.": "Pouvoirs pour les duels et les jeux bonus. Sur la route du voyage, ils n'agissent pas. Ce qui est dépensé le reste.",
+    "Spend {price}?": "Dépenser {price} ?",
+    "Spend {price} brass on {name}? Tap again to buy.": "Dépenser {price} laiton pour {name} ? Touche encore pour acheter.",
+    "Buy {name} for {price} brass": "Acheter {name} pour {price} laiton",
+    "Lucky Line I": "Ligne de Chance I",
+    "Lucky Line II": "Ligne de Chance II",
+    "Lucky Line III": "Ligne de Chance III",
+    "A swap that earns no extra turn gives one with a chance of 10 in 100.": "Un échange sans tour bonus en donne un avec 10 chances sur 100.",
+    "The chance of the Lucky Line rises to 20 in 100.": "La chance de la Ligne de Chance passe à 20 sur 100.",
+    "The chance of the Lucky Line rises to 30 in 100.": "La chance de la Ligne de Chance passe à 30 sur 100.",
+    "Charm against Blades": "Charme contre les Lames",
+    "Charm against Ember": "Charme contre la Braise",
+    "Charm against Tide": "Charme contre la Marée",
+    "Charm against Grove": "Charme contre le Bosquet",
+    "Charm against Gale": "Charme contre la Rafale",
+    "Worn, it halves the damage of blades.": "Porté, il réduit de moitié les dégâts des lames.",
+    "Worn, it halves the damage of ember spells.": "Porté, il réduit de moitié les dégâts des sorts de braise.",
+    "Worn, it halves the damage of tide spells.": "Porté, il réduit de moitié les dégâts des sorts de marée.",
+    "Worn, it halves the damage of grove spells.": "Porté, il réduit de moitié les dégâts des sorts de bosquet.",
+    "Worn, it halves the damage of gale spells.": "Porté, il réduit de moitié les dégâts des sorts de rafale.",
+    "Full Vessels": "Vases Pleins",
+    "You start with 3 more mana of every colour.": "Tu commences avec 3 mana de plus de chaque couleur.",
+    "Damp Fuse": "Mèche Humide",
+    "A powder keg's backfire wounds you for half.": "Le retour de flamme d'un baril ne te blesse qu'à moitié.",
+    "Last Ember": "Dernière Braise",
+    "Once in a game, a blow that would beat you leaves 1 life point.": "Une fois par partie, un coup fatal te laisse 1 point de vie.",
     "Foes": "Ennemis",
     "Foes: every opponent of the journey": "Ennemis : tous les adversaires du voyage",
     "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} sur {all} vaincus. Touche un adversaire vaincu pour en savoir plus.",
@@ -6348,6 +6450,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         grove: template.manaBonusByColor?.grove ?? 0,
         gale: template.manaBonusByColor?.gale ?? 0
       },
+      luckyLine: template.luckyLine ?? 0,
+      dampFuse: template.dampFuse === true,
+      lastEmber: template.lastEmber === true,
       resting: {},
       resists: (template.resists ?? []).slice(),
       vulnerable: (template.vulnerable ?? []).slice(),
@@ -6552,6 +6657,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         spellIds: fighter.spellIds.slice(),
         strikeBonus: fighter.strikeBonus,
         manaBonus: { ...fighter.manaBonus },
+        luckyLine: fighter.luckyLine,
+        dampFuse: fighter.dampFuse,
+        lastEmber: fighter.lastEmber,
         resting: { ...fighter.resting },
         resists: fighter.resists.slice(),
         vulnerable: fighter.vulnerable.slice(),
@@ -6627,8 +6735,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     const modifier = damageModifier(target, damageKind);
     const arriving = damageAfterModifier(amount, modifier);
-    target.hp = Math.max(0, target.hp - arriving);
-    events.push({ kind: "damage", target: targetIndex, amount: arriving, hp: target.hp, source: damageKind, modifier });
+    const rescued = target.lastEmber && target.hp > 0 && target.hp - arriving <= 0;
+    if (rescued) {
+      target.lastEmber = false;
+    }
+    target.hp = rescued ? 1 : Math.max(0, target.hp - arriving);
+    events.push({ kind: "damage", target: targetIndex, amount: arriving, hp: target.hp, source: damageKind, modifier, ...rescued ? { rescued: true } : {} });
   }
   function applyResolveSteps(state, actorIndex, steps, events) {
     const actor = state.fighters[actorIndex];
@@ -6675,7 +6787,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           events.push({ kind: "brass", amount: step.blastCounts.brass, brass: state.brass });
         }
         if (step.blastCounts.strike > 0 && state.fighters[opponentIndex].hp > 0) {
-          dealDamage(state, actorIndex, step.blastCounts.strike, "strike", events);
+          const backfire = actor.dampFuse ? Math.ceil(step.blastCounts.strike / 2) : step.blastCounts.strike;
+          dealDamage(state, actorIndex, backfire, "strike", events);
         }
       }
       if (step.longestRun >= EXTRA_TURN_RUN_LENGTH) {
@@ -6772,6 +6885,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       nextState.marks = resolution.marks;
       knellCleared = resolution.knellCleared;
       earnedExtraTurn = applyResolveSteps(nextState, actorIndex, resolution.steps, events);
+      const luckyChance = nextState.fighters[actorIndex].luckyLine;
+      const clearedALine = resolution.steps.some((step) => step.clearedCells.length > 0);
+      if (!earnedExtraTurn && luckyChance > 0 && clearedALine && nextFloat(rng) < luckyChance) {
+        earnedExtraTurn = true;
+      }
     } else {
       if (!canCast(nextState, actorIndex, action.spellId)) {
         const isResting = restLeft(nextState, actorIndex, action.spellId) > 0;
@@ -7295,6 +7413,103 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return roster.filter((entry) => entry.defeated).length;
   }
 
+  // src/rules/shop.js
+  var SHOP_ITEMS = [
+    { id: "lucky1", name: "Lucky Line I", text: "A swap that earns no extra turn gives one with a chance of 10 in 100.", price: 40, requires: null, luckyLine: 0.1 },
+    { id: "lucky2", name: "Lucky Line II", text: "The chance of the Lucky Line rises to 20 in 100.", price: 80, requires: "lucky1", luckyLine: 0.2 },
+    { id: "lucky3", name: "Lucky Line III", text: "The chance of the Lucky Line rises to 30 in 100.", price: 160, requires: "lucky2", luckyLine: 0.3 },
+    { id: "charmStrike", name: "Charm against Blades", text: "Worn, it halves the damage of blades.", price: 60, requires: null, charm: "strike" },
+    { id: "charmEmber", name: "Charm against Ember", text: "Worn, it halves the damage of ember spells.", price: 60, requires: null, charm: "ember" },
+    { id: "charmTide", name: "Charm against Tide", text: "Worn, it halves the damage of tide spells.", price: 60, requires: null, charm: "tide" },
+    { id: "charmGrove", name: "Charm against Grove", text: "Worn, it halves the damage of grove spells.", price: 60, requires: null, charm: "grove" },
+    { id: "charmGale", name: "Charm against Gale", text: "Worn, it halves the damage of gale spells.", price: 60, requires: null, charm: "gale" },
+    { id: "fullVessels", name: "Full Vessels", text: "You start with 3 more mana of every colour.", price: 50, requires: null, startMana: 3 },
+    { id: "dampFuse", name: "Damp Fuse", text: "A powder keg's backfire wounds you for half.", price: 40, requires: null, dampFuse: true },
+    { id: "lastEmber", name: "Last Ember", text: "Once in a game, a blow that would beat you leaves 1 life point.", price: 120, requires: null, lastEmber: true }
+  ];
+  function createShop() {
+    return { owned: [], worn: null };
+  }
+  function shopItem(itemId) {
+    return SHOP_ITEMS.find((item) => item.id === itemId);
+  }
+  function buyStatus(campaign2, itemId) {
+    const item = shopItem(itemId);
+    if (!item) {
+      return "unknown";
+    }
+    if (campaign2.shop.owned.includes(itemId)) {
+      return "owned";
+    }
+    if (item.requires !== null && !campaign2.shop.owned.includes(item.requires)) {
+      return "needsEarlier";
+    }
+    return campaign2.bank >= item.price ? "ok" : "tooDear";
+  }
+  function buyItem(campaign2, itemId) {
+    const status = buyStatus(campaign2, itemId);
+    if (status !== "ok") {
+      throw new Error(`buyItem: ${itemId} cannot be bought (${status})`);
+    }
+    const item = (
+      /** @type {ShopItem} */
+      shopItem(itemId)
+    );
+    const wornAfter = item.charm !== void 0 && campaign2.shop.worn === null ? item.id : campaign2.shop.worn;
+    return { ...campaign2, bank: campaign2.bank - item.price, shop: { owned: [...campaign2.shop.owned, item.id], worn: wornAfter } };
+  }
+  function wearCharm(campaign2, itemId) {
+    if (itemId !== null) {
+      const item = shopItem(itemId);
+      if (!item || item.charm === void 0 || !campaign2.shop.owned.includes(itemId)) {
+        throw new Error(`wearCharm: ${itemId} is no owned charm`);
+      }
+    }
+    return { ...campaign2, shop: { owned: campaign2.shop.owned.slice(), worn: itemId } };
+  }
+  function shopPowers(shop) {
+    const owned = SHOP_ITEMS.filter((item) => shop.owned.includes(item.id));
+    const wornItem = shop.worn === null ? void 0 : owned.find((item) => item.id === shop.worn);
+    return {
+      // The ranks of the Lucky Line replace each other: the highest owned counts.
+      luckyLine: Math.max(0, ...owned.map((item) => item.luckyLine ?? 0)),
+      resists: wornItem && wornItem.charm !== void 0 ? [wornItem.charm] : [],
+      startMana: owned.reduce((sum, item) => sum + (item.startMana ?? 0), 0),
+      dampFuse: owned.some((item) => item.dampFuse === true),
+      lastEmber: owned.some((item) => item.lastEmber === true)
+    };
+  }
+  function withShopPowers(hero, shop) {
+    const powers = shopPowers(shop);
+    return {
+      ...hero,
+      startMana: (hero.startMana ?? 0) + powers.startMana,
+      resists: [...hero.resists ?? [], ...powers.resists],
+      luckyLine: powers.luckyLine,
+      dampFuse: powers.dampFuse,
+      lastEmber: powers.lastEmber
+    };
+  }
+  function parseShop(saved) {
+    const shop = createShop();
+    if (typeof saved !== "object" || saved === null) {
+      return shop;
+    }
+    const record = (
+      /** @type {Record<string, unknown>} */
+      saved
+    );
+    for (const savedId of Array.isArray(record.owned) ? record.owned : []) {
+      const item = typeof savedId === "string" ? shopItem(savedId) : void 0;
+      if (item && !shop.owned.includes(item.id) && (item.requires === null || shop.owned.includes(item.requires))) {
+        shop.owned.push(item.id);
+      }
+    }
+    const wornItem = typeof record.worn === "string" ? shopItem(record.worn) : void 0;
+    shop.worn = wornItem && wornItem.charm !== void 0 && shop.owned.includes(wornItem.id) ? wornItem.id : null;
+    return shop;
+  }
+
   // src/rules/quests.js
   function questText(quest) {
     if (quest.kind === "hpLeft") {
@@ -7709,7 +7924,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   var SAVE_VERSION = 6;
   var MAX_SAVED_COUNT = 1e6;
   function createCampaign() {
-    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, duel: false, bonusWins: [], duelWins: [], bank: 0, allOpen: false };
+    return { version: SAVE_VERSION, xp: 0, won: [], victories: 0, defeats: 0, battle: null, battlePlace: null, hero: createHeroBuild(), keepsakes: [], seen: [], ending: null, practice: false, practiceGame: null, duel: false, bonusWins: [], duelWins: [], shop: createShop(), bank: 0, allOpen: false };
   }
   function pendingScene(campaign2, placeId, moment) {
     if (campaign2.seen.includes(sceneId(placeId, moment))) {
@@ -7888,7 +8103,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       throw new Error("startPractice: a battle is already in progress");
     }
     const hero = heroTemplate(campaign2);
-    const battle = createBattle(seed, hero, practiceEnemyTemplate(game, hero));
+    const battle = createBattle(seed, withShopPowers(hero, campaign2.shop), practiceEnemyTemplate(game, hero));
     return { ...campaign2, battle, battlePlace: game.placeId, practice: true, practiceGame: game.id, duel: false };
   }
   var KINDS_WITHOUT_DUEL = ["solo", "race"];
@@ -7915,7 +8130,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     if (campaign2.battle !== null) {
       throw new Error("startDuel: a battle is already in progress");
     }
-    const battle = createBattle(seed, heroTemplate(campaign2), duelEnemyTemplate(placeId, game));
+    const battle = createBattle(seed, withShopPowers(heroTemplate(campaign2), campaign2.shop), duelEnemyTemplate(placeId, game));
     return { ...campaign2, battle, battlePlace: placeId, practice: true, practiceGame: game.id, duel: true };
   }
   function duelsWonAgainst(campaign2, placeId) {
@@ -8023,6 +8238,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       practiceGame: null,
       duel: false,
       duelWins: campaign2.duelWins,
+      shop: campaign2.shop,
       bonusWins: campaign2.bonusWins,
       bank: bankAfter(campaign2),
       allOpen: campaign2.allOpen
@@ -8201,6 +8417,18 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       if (!isIntegerBetween(fighter.strikeBonus, 0, 99)) {
         return false;
       }
+      if (fighter.luckyLine === void 0) {
+        fighter.luckyLine = 0;
+      }
+      if (fighter.dampFuse === void 0) {
+        fighter.dampFuse = false;
+      }
+      if (fighter.lastEmber === void 0) {
+        fighter.lastEmber = false;
+      }
+      if (typeof fighter.luckyLine !== "number" || !(fighter.luckyLine >= 0 && fighter.luckyLine <= 1) || typeof fighter.dampFuse !== "boolean" || typeof fighter.lastEmber !== "boolean") {
+        return false;
+      }
       if (fighter.manaBonus === void 0) {
         fighter.manaBonus = { ember: 0, tide: 0, grove: 0, gale: 0 };
       }
@@ -8339,6 +8567,17 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           battle.fighters[ENEMY_INDEX].ward = { color: savedPlace.ward.color, returnsAfter: savedPlace.ward.returnsAfter, up: true, downFor: 0 };
         }
         battle.fighters[PLAYER_INDEX].ward = null;
+        const savedPowers = practice || duel ? shopPowers(parseShop(saved.shop)) : { luckyLine: 0, resists: [], dampFuse: false, lastEmber: false };
+        const savedHero = battle.fighters[PLAYER_INDEX];
+        savedHero.luckyLine = savedPowers.luckyLine;
+        savedHero.dampFuse = savedPowers.dampFuse;
+        savedHero.resists = savedPowers.resists.slice();
+        savedHero.vulnerable = [];
+        savedHero.lastEmber = savedPowers.lastEmber && savedHero.lastEmber === true;
+        const savedEnemy = battle.fighters[ENEMY_INDEX];
+        savedEnemy.luckyLine = 0;
+        savedEnemy.dampFuse = false;
+        savedEnemy.lastEmber = false;
         battle.keystones = isSidePlace(savedPlace) || practice || battle.keystones === true;
         if (practice) {
           battle.fighters[ENEMY_INDEX].spellIds = [];
@@ -8426,6 +8665,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       practiceGame: battle !== null && (practice || duel) && savedGame ? savedGame.id : null,
       duel: battle !== null && duel,
       duelWins,
+      // REQ-SHP-001: journeys saved before the shop own nothing.
+      shop: parseShop(saved.shop),
       bonusWins,
       // REQ-HER-013: journeys saved before the bank existed start it at 0.
       bank: isIntegerBetween(saved.bank, 0, MAX_BANK) ? saved.bank : 0,
@@ -9294,7 +9535,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.51.0";
+  var GAME_VERSION = "0.52.0";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -11545,7 +11786,9 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       } else if (event.kind === "damage") {
         renderHp(event.target, event.hp);
         showHit(event.target, event.amount, event.modifier);
-        if (event.modifier !== null && event.target === ENEMY_INDEX) {
+        if (event.rescued === true && event.target === PLAYER_INDEX) {
+          setStatus(t("Your Last Ember holds: 1 life point left."));
+        } else if (event.modifier !== null && event.target === ENEMY_INDEX) {
           const enemyName = tText(battleState.fighters[ENEMY_INDEX].name);
           setStatus(event.modifier === "resisted" ? t("{name} resists: half damage.", { name: enemyName }) : t("{name}'s weak point: one and a half times damage.", { name: enemyName }));
         }
@@ -11660,7 +11903,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const brassOwned = brassHeld(campaign);
     mustFind("#camp-bank-coin").innerHTML = gemSvg("brass");
     mustFind("#camp-bank-count").textContent = String(brassOwned);
-    mustFind("#camp-bank").setAttribute("aria-label", t("Bank: {count} brass", { count: brassOwned }));
+    mustFind("#camp-bank").setAttribute("aria-label", t("Shop. Bank: {count} brass", { count: brassOwned }));
     mustFind("#hero-button").dataset.points = String(freePoints);
     mustFind("#hero-button").setAttribute("aria-label", t("Hero: attributes and spells. {points} to spend.", { points: pointsInWords(freePoints) }));
     appElement.dataset.points = String(freePoints);
@@ -12602,6 +12845,102 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     mustFind(backButtonId).addEventListener("click", () => {
       taleOverlay.hidden = true;
       mustFind("#tale-button").focus();
+    });
+  }
+  var shopOverlay = mustFind("#shop-overlay");
+  var pendingPurchase = null;
+  function renderShop() {
+    const battleWaits = campaign.battle !== null;
+    mustFind("#shop-note").textContent = battleWaits ? t("Finish the battle in progress first.") : t("Powers for duels and bonus games. On the journey's road they do not work. What is spent stays spent.");
+    mustFind("#shop-bank").innerHTML = `<span class="bank-coin" aria-hidden="true">${gemSvg("brass")}</span><span id="shop-bank-count"></span>`;
+    mustFind("#shop-bank-count").textContent = t("Bank: {count} brass", { count: campaign.bank });
+    const listElement = mustFind("#shop-list");
+    listElement.textContent = "";
+    for (const item of SHOP_ITEMS) {
+      const status = buyStatus(campaign, item.id);
+      const itemElement = document.createElement("section");
+      itemElement.className = "shop-item";
+      itemElement.dataset.item = item.id;
+      itemElement.dataset.status = status;
+      const wordsElement = document.createElement("div");
+      wordsElement.className = "shop-words";
+      const nameElement = document.createElement("h3");
+      nameElement.className = "shop-name";
+      nameElement.textContent = tText(item.name);
+      const textElement = document.createElement("p");
+      textElement.className = "shop-text";
+      textElement.textContent = tText(item.text);
+      wordsElement.append(nameElement, textElement);
+      itemElement.append(wordsElement);
+      if (status === "owned" && item.charm === void 0) {
+        const ownedElement = document.createElement("span");
+        ownedElement.className = "shop-owned";
+        ownedElement.textContent = t("Owned");
+        itemElement.append(ownedElement);
+      } else {
+        const actionButton = document.createElement("button");
+        actionButton.type = "button";
+        actionButton.className = "quiet-button shop-action";
+        if (status === "owned") {
+          const isWorn = campaign.shop.worn === item.id;
+          actionButton.dataset.action = "wear";
+          actionButton.dataset.worn = isWorn ? "true" : "false";
+          actionButton.textContent = isWorn ? t("Worn") : t("Wear");
+          actionButton.setAttribute("aria-pressed", isWorn ? "true" : "false");
+          actionButton.disabled = battleWaits;
+        } else {
+          const isPending = pendingPurchase === item.id && status === "ok";
+          actionButton.dataset.action = "buy";
+          actionButton.dataset.pending = isPending ? "true" : "false";
+          actionButton.innerHTML = `<span data-role="word"></span><span class="bank-coin" aria-hidden="true">${gemSvg("brass")}</span>`;
+          mustFind('[data-role="word"]', actionButton).textContent = isPending ? t("Spend {price}?", { price: item.price }) : String(item.price);
+          actionButton.setAttribute("aria-label", isPending ? t("Spend {price} brass on {name}? Tap again to buy.", { price: item.price, name: tText(item.name) }) : t("Buy {name} for {price} brass", { name: tText(item.name), price: item.price }));
+          actionButton.disabled = battleWaits || status !== "ok";
+        }
+        actionButton.addEventListener("click", () => {
+          if (campaign.battle !== null) {
+            return;
+          }
+          if (actionButton.dataset.action === "wear") {
+            campaign = wearCharm(campaign, campaign.shop.worn === item.id ? null : item.id);
+            playSound("swap");
+          } else if (pendingPurchase !== item.id) {
+            pendingPurchase = item.id;
+            playSound("swap");
+            renderShop();
+            const again = document.querySelector(`#shop-list .shop-item[data-item="${item.id}"] .shop-action`);
+            if (again instanceof HTMLElement) {
+              again.focus({ preventScroll: true });
+            }
+            return;
+          } else {
+            campaign = buyItem(campaign, item.id);
+            pendingPurchase = null;
+            playSound("levelUp");
+          }
+          saveCampaign();
+          renderShop();
+          showCamp();
+        });
+        itemElement.append(actionButton);
+      }
+      listElement.append(itemElement);
+    }
+  }
+  mustFind("#camp-bank").addEventListener("click", () => {
+    soundPlayer.unlock();
+    playSound("swap");
+    pendingPurchase = null;
+    renderShop();
+    shopOverlay.hidden = false;
+    mustFind(".overlay-card", shopOverlay).scrollTop = 0;
+    mustFind("#shop-back-top").focus({ preventScroll: true });
+  });
+  for (const backButtonId of ["#shop-back-top", "#shop-back"]) {
+    mustFind(backButtonId).addEventListener("click", () => {
+      shopOverlay.hidden = true;
+      pendingPurchase = null;
+      mustFind("#camp-bank").focus();
     });
   }
   var rosterOverlay = mustFind("#roster-overlay");
