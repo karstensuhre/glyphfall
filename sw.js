@@ -1,5 +1,5 @@
 // Glyphfall's offline cache. Written by tools/build-webapp.mjs; do not edit by hand.
-const CACHE_NAME = "glyphfall-0.48.0-3f00cf078524";
+const CACHE_NAME = "glyphfall-0.49.0-2a01e8d132cc";
 const FILES = ["./","index.html","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

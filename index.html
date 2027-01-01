@@ -177,33 +177,39 @@ html, body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* REQ-UI-037 (owner 2027-01-01): an upright bar at the panel's right edge, as tall as the
+   portrait. It drains from the top; the remaining life points stand over the initial ones. */
 .hp {
-  position: relative; flex: 1 1 auto; min-width: 0;
-  height: 18px;
+  position: relative; flex: 0 0 auto;
+  width: 40px; height: 62px;
   background: #0d1014;
-  border-radius: 3px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .hp-fill {
-  position: relative;
+  position: absolute; left: 0; bottom: 0;
   height: 100%; width: 100%;
   background: var(--blood);
-  transition: width calc(250ms * var(--speed)) ease-out;
+  transition: height calc(250ms * var(--speed)) ease-out;
 }
 /* The part just lost stays pale for a moment, then drains away. */
 .hp-ghost {
-  position: absolute; left: 0; top: 0;
+  position: absolute; left: 0; bottom: 0;
   height: 100%; width: 100%;
   background: #f1d9b0;
-  transition: width calc(600ms * var(--speed)) ease-in calc(380ms * var(--speed));
+  transition: height calc(600ms * var(--speed)) ease-in calc(380ms * var(--speed));
 }
 .hp-text {
   position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-weight: 600; line-height: 1;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000;
 }
+.hp-now { font-size: 16px; }
+.hp-max { font-size: 11px; padding-top: 3px; border-top: 1px solid rgba(233, 226, 208, 0.7); min-width: 24px; text-align: center; }
+/* The slash is kept for readers of the text only; on screen the two numbers are stacked. */
+.hp-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .mana-row { display: flex; gap: 6px; flex: 0 0 auto; }
 .mana { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; min-width: 34px; }
@@ -214,7 +220,12 @@ html, body {
 /* The chips sit to the right of the enemy's mana. If the fonts on a device
    make that row too tight, the chips wrap to a line of their own. */
 #fighter-1 .fighter-row { flex-wrap: wrap; row-gap: 4px; }
-.enemy-spells { display: flex; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+/* REQ-UI-037: beside the upright life bar the chips have less width. They never leave their row:
+   a name too long for it is cut with an ellipsis (the chip's explanation gives it in full). */
+.enemy-spells { display: flex; gap: 4px; flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto; }
+.enemy-spells .spell-chip { flex: 0 1 auto; min-width: 0; }
+.spell-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.spell-chip .spell-cost { flex: 0 0 auto; }
 .spell-chip {
   display: flex; align-items: center; gap: 3px;
   padding: 2px 4px;
@@ -1030,7 +1041,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   .fighter-body, #fighter-1 .fighter-body { gap: 2px; }
   .avatar, #fighter-0 .avatar, #fighter-1 .avatar { width: 34px; height: 34px; margin-bottom: 0; border-radius: 4px; }
   .avatar .level-chip { font-size: 11px; bottom: -4px; padding: 0 3px; }
-  .hp { height: 16px; }
+  .hp { width: 34px; height: 34px; }
+  .hp-text { gap: 1px; }
+  .hp-now { font-size: 13px; }
+  .hp-max { font-size: 10px; padding-top: 1px; }
   /* The hero's mana limit stands beside the number, not under it. */
   #fighter-0 .mana { align-items: baseline; }
   .status-row { gap: 6px; }
@@ -1109,13 +1123,14 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     <div class="fighter-row">
       <!-- The enemy's name opens its page (REQ-UI-017). -->
       <button type="button" class="fighter-name foe-name-button" id="foe-name-button" aria-label="About this opponent" data-i18n-label><span data-role="name"></span><span class="info-mark" aria-hidden="true">i</span></button>
-      <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"></span></div>
     </div>
     <div class="fighter-row">
       <div class="mana-row" data-role="mana"></div>
       <div class="enemy-spells" id="enemy-spells"></div>
     </div>
     </div>
+    <!-- REQ-UI-037: the life points as an upright bar at the right, as tall as the portrait; remaining over initial. -->
+    <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"><span class="hp-now"></span><span class="hp-sep"> / </span><span class="hp-max"></span></span></div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
     <!-- A warded enemy: whether its ward stands, and what breaks it (REQ-CMB-013). Hangs on the panel's lower edge. -->
     <span class="ward-chip" id="ward-chip" hidden></span>
@@ -1141,7 +1156,6 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     <div class="fighter-body">
     <div class="fighter-row">
       <span class="fighter-name" data-role="name"></span>
-      <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"></span></div>
     </div>
     <div class="fighter-row">
       <div class="mana-row" data-role="mana"></div>
@@ -1154,6 +1168,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       </div>
     </div>
     </div>
+    <!-- REQ-UI-037: the life points as an upright bar at the right, as tall as the portrait; remaining over initial. -->
+    <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"><span class="hp-now"></span><span class="hp-sep"> / </span><span class="hp-max"></span></span></div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
   </section>
 
@@ -9138,8 +9154,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.48.0";
-  var BUILD_DATE = "2026-12-31";
+  var GAME_VERSION = "0.49.0";
+  var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
   var KEG_HELP_LINE = "Swap a powder keg to set it off: its mana is yours, its blades wound you.";
@@ -11133,9 +11149,10 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   function renderHp(fighterIndex, hp) {
     const fighter = battleState.fighters[fighterIndex];
     const panel = fighterElements[fighterIndex];
-    mustFind(".hp-fill", panel).style.width = `${100 * hp / fighter.maxHp}%`;
-    mustFind(".hp-ghost", panel).style.width = `${100 * hp / fighter.maxHp}%`;
-    mustFind(".hp-text", panel).textContent = `${hp} / ${fighter.maxHp}`;
+    mustFind(".hp-fill", panel).style.height = `${100 * hp / fighter.maxHp}%`;
+    mustFind(".hp-ghost", panel).style.height = `${100 * hp / fighter.maxHp}%`;
+    mustFind(".hp-now", panel).textContent = String(hp);
+    mustFind(".hp-max", panel).textContent = String(fighter.maxHp);
     panel.dataset.hp = String(hp);
     updateMusicMood();
   }
@@ -11239,7 +11256,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       const ready = canCast(battleState, ENEMY_INDEX, spellId);
       const enemyRest = restLeft(battleState, ENEMY_INDEX, spellId);
       enemyParts.push(
-        `<button type="button" class="spell-chip${ready ? " is-ready" : ""}${enemyRest > 0 ? " is-resting" : ""}" data-spell="${spellId}" data-rest="${enemyRest}" aria-label="${tSpellName(spell.name)}, ${t("enemy spell")}${ready ? `, ${t("ready")}` : ""}${enemyRest > 0 ? `, ${restingLabel(enemyRest).toLowerCase()}` : ""}. ${t("Explain.")}">${tSpellName(spell.name)} <span class="spell-cost">${costMarkup(spellId)}</span></button>`
+        `<button type="button" class="spell-chip${ready ? " is-ready" : ""}${enemyRest > 0 ? " is-resting" : ""}" data-spell="${spellId}" data-rest="${enemyRest}" aria-label="${tSpellName(spell.name)}, ${t("enemy spell")}${ready ? `, ${t("ready")}` : ""}${enemyRest > 0 ? `, ${restingLabel(enemyRest).toLowerCase()}` : ""}. ${t("Explain.")}"><span class="spell-chip-name">${tSpellName(spell.name)}</span> <span class="spell-cost">${costMarkup(spellId)}</span></button>`
       );
     }
     enemySpellsElement.innerHTML = enemyParts.join("");
