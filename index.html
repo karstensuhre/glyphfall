@@ -9694,7 +9694,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.55.0";
+  var GAME_VERSION = "0.55.1";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -11726,6 +11726,23 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     }
     boardElement.innerHTML = parts.join("");
   }
+  function fitTrialChip() {
+    const trialChip = mustFind("#trial-chip");
+    const wardChip = mustFind("#ward-chip");
+    trialChip.style.maxWidth = "";
+    if (trialChip.hidden || wardChip.hidden) {
+      return;
+    }
+    const GAP_BETWEEN_CHIPS = 6;
+    const TRIAL_CHIP_RIGHT_INSET = 4;
+    const wardRight = wardChip.getBoundingClientRect().right;
+    const wrapRight = boardWrapElement.getBoundingClientRect().right;
+    const widthLeft = Math.floor(wrapRight - TRIAL_CHIP_RIGHT_INSET - wardRight - GAP_BETWEEN_CHIPS);
+    if (widthLeft > 0) {
+      trialChip.style.maxWidth = `${widthLeft}px`;
+    }
+  }
+  window.addEventListener("resize", fitTrialChip);
   function renderTrial() {
     const trial = battleState.trial;
     const chip = mustFind("#trial-chip");
@@ -11735,6 +11752,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     chip.dataset.trial = trial === null ? "" : trial.kind;
     boardWrapElement.dataset.lean = lean;
     appElement.dataset.trial = trial === null ? "" : trial.kind;
+    fitTrialChip();
   }
   function renderHp(fighterIndex, hp) {
     const fighter = battleState.fighters[fighterIndex];
@@ -12380,6 +12398,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     if (ward === null) {
       chip.hidden = true;
       delete fighterElements[ENEMY_INDEX].dataset.ward;
+      fitTrialChip();
       return;
     }
     const state = { ...ward, ...shown ?? {} };
@@ -12388,6 +12407,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     chip.textContent = wardChipLabel(state);
     chip.setAttribute("aria-label", state.up ? t("Its ward stands. Cast {article} {color} spell to break it.", { article: englishArticle(ward.color), color: tText(ward.color) }) : t("Its ward is broken for {moves} more of its moves.", { moves: state.downFor }));
     fighterElements[ENEMY_INDEX].dataset.ward = state.up ? "up" : "down";
+    fitTrialChip();
   }
   function showEndScreen() {
     const summary = lastSummary;
