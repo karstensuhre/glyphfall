@@ -4245,19 +4245,19 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Lucky Line I": "Glücksreihe I",
     "Lucky Line II": "Glücksreihe II",
     "Lucky Line III": "Glücksreihe III",
-    "A swap that earns no extra turn gives one with a chance of 10 in 100.": "Ein Tausch ohne Extrazug bringt mit 10 zu 100 doch einen.",
-    "The chance of the Lucky Line rises to 20 in 100.": "Die Chance der Glücksreihe steigt auf 20 zu 100.",
-    "The chance of the Lucky Line rises to 30 in 100.": "Die Chance der Glücksreihe steigt auf 30 zu 100.",
+    "A swap that earns no extra turn gives one with a chance of 5 in 100.": "Ein Tausch ohne Extrazug bringt mit 5 zu 100 doch einen.",
+    "The chance of the Lucky Line rises to 10 in 100.": "Die Chance der Glücksreihe steigt auf 10 zu 100.",
+    "The chance of the Lucky Line rises to 15 in 100.": "Die Chance der Glücksreihe steigt auf 15 zu 100.",
+    "Worn, it takes a quarter off the damage of blades.": "Getragen nimmt es dem Schaden von Klingen ein Viertel.",
+    "Worn, it takes a quarter off the damage of ember spells.": "Getragen nimmt es dem Schaden von Glutzaubern ein Viertel.",
+    "Worn, it takes a quarter off the damage of tide spells.": "Getragen nimmt es dem Schaden von Flutzaubern ein Viertel.",
+    "Worn, it takes a quarter off the damage of grove spells.": "Getragen nimmt es dem Schaden von Hainzaubern ein Viertel.",
+    "Worn, it takes a quarter off the damage of gale spells.": "Getragen nimmt es dem Schaden von Sturmzaubern ein Viertel.",
     "Charm against Blades": "Amulett gegen Klingen",
     "Charm against Ember": "Amulett gegen Glut",
     "Charm against Tide": "Amulett gegen Flut",
     "Charm against Grove": "Amulett gegen Hain",
     "Charm against Gale": "Amulett gegen Sturm",
-    "Worn, it halves the damage of blades.": "Getragen halbiert es den Schaden von Klingen.",
-    "Worn, it halves the damage of ember spells.": "Getragen halbiert es den Schaden von Glutzaubern.",
-    "Worn, it halves the damage of tide spells.": "Getragen halbiert es den Schaden von Flutzaubern.",
-    "Worn, it halves the damage of grove spells.": "Getragen halbiert es den Schaden von Hainzaubern.",
-    "Worn, it halves the damage of gale spells.": "Getragen halbiert es den Schaden von Sturmzaubern.",
     "Full Vessels": "Volle Gefäße",
     "You start with 3 more mana of every colour.": "Du beginnst mit 3 Mana mehr von jeder Farbe.",
     "Damp Fuse": "Feuchte Lunte",
@@ -4958,19 +4958,19 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "Lucky Line I": "Ligne de Chance I",
     "Lucky Line II": "Ligne de Chance II",
     "Lucky Line III": "Ligne de Chance III",
-    "A swap that earns no extra turn gives one with a chance of 10 in 100.": "Un échange sans tour bonus en donne un avec 10 chances sur 100.",
-    "The chance of the Lucky Line rises to 20 in 100.": "La chance de la Ligne de Chance passe à 20 sur 100.",
-    "The chance of the Lucky Line rises to 30 in 100.": "La chance de la Ligne de Chance passe à 30 sur 100.",
+    "A swap that earns no extra turn gives one with a chance of 5 in 100.": "Un échange sans tour bonus en donne un avec 5 chances sur 100.",
+    "The chance of the Lucky Line rises to 10 in 100.": "La chance de la Ligne de Chance passe à 10 sur 100.",
+    "The chance of the Lucky Line rises to 15 in 100.": "La chance de la Ligne de Chance passe à 15 sur 100.",
+    "Worn, it takes a quarter off the damage of blades.": "Porté, il retire un quart aux dégâts des lames.",
+    "Worn, it takes a quarter off the damage of ember spells.": "Porté, il retire un quart aux dégâts des sorts de braise.",
+    "Worn, it takes a quarter off the damage of tide spells.": "Porté, il retire un quart aux dégâts des sorts de marée.",
+    "Worn, it takes a quarter off the damage of grove spells.": "Porté, il retire un quart aux dégâts des sorts de bosquet.",
+    "Worn, it takes a quarter off the damage of gale spells.": "Porté, il retire un quart aux dégâts des sorts de rafale.",
     "Charm against Blades": "Charme contre les Lames",
     "Charm against Ember": "Charme contre la Braise",
     "Charm against Tide": "Charme contre la Marée",
     "Charm against Grove": "Charme contre le Bosquet",
     "Charm against Gale": "Charme contre la Rafale",
-    "Worn, it halves the damage of blades.": "Porté, il réduit de moitié les dégâts des lames.",
-    "Worn, it halves the damage of ember spells.": "Porté, il réduit de moitié les dégâts des sorts de braise.",
-    "Worn, it halves the damage of tide spells.": "Porté, il réduit de moitié les dégâts des sorts de marée.",
-    "Worn, it halves the damage of grove spells.": "Porté, il réduit de moitié les dégâts des sorts de bosquet.",
-    "Worn, it halves the damage of gale spells.": "Porté, il réduit de moitié les dégâts des sorts de rafale.",
     "Full Vessels": "Vases Pleins",
     "You start with 3 more mana of every colour.": "Tu commences avec 3 mana de plus de chaque couleur.",
     "Damp Fuse": "Mèche Humide",
@@ -6451,6 +6451,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         gale: template.manaBonusByColor?.gale ?? 0
       },
       luckyLine: template.luckyLine ?? 0,
+      charm: template.charm ?? null,
       dampFuse: template.dampFuse === true,
       lastEmber: template.lastEmber === true,
       resting: {},
@@ -6658,6 +6659,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
         strikeBonus: fighter.strikeBonus,
         manaBonus: { ...fighter.manaBonus },
         luckyLine: fighter.luckyLine,
+        charm: fighter.charm,
         dampFuse: fighter.dampFuse,
         lastEmber: fighter.lastEmber,
         resting: { ...fighter.resting },
@@ -6734,7 +6736,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       return;
     }
     const modifier = damageModifier(target, damageKind);
-    const arriving = damageAfterModifier(amount, modifier);
+    const afterTraits = damageAfterModifier(amount, modifier);
+    const arriving = target.charm === damageKind ? Math.ceil(afterTraits * 3 / 4) : afterTraits;
     const rescued = target.lastEmber && target.hp > 0 && target.hp - arriving <= 0;
     if (rescued) {
       target.lastEmber = false;
@@ -7415,14 +7418,14 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 
   // src/rules/shop.js
   var SHOP_ITEMS = [
-    { id: "lucky1", name: "Lucky Line I", text: "A swap that earns no extra turn gives one with a chance of 10 in 100.", price: 40, requires: null, luckyLine: 0.1 },
-    { id: "lucky2", name: "Lucky Line II", text: "The chance of the Lucky Line rises to 20 in 100.", price: 80, requires: "lucky1", luckyLine: 0.2 },
-    { id: "lucky3", name: "Lucky Line III", text: "The chance of the Lucky Line rises to 30 in 100.", price: 160, requires: "lucky2", luckyLine: 0.3 },
-    { id: "charmStrike", name: "Charm against Blades", text: "Worn, it halves the damage of blades.", price: 60, requires: null, charm: "strike" },
-    { id: "charmEmber", name: "Charm against Ember", text: "Worn, it halves the damage of ember spells.", price: 60, requires: null, charm: "ember" },
-    { id: "charmTide", name: "Charm against Tide", text: "Worn, it halves the damage of tide spells.", price: 60, requires: null, charm: "tide" },
-    { id: "charmGrove", name: "Charm against Grove", text: "Worn, it halves the damage of grove spells.", price: 60, requires: null, charm: "grove" },
-    { id: "charmGale", name: "Charm against Gale", text: "Worn, it halves the damage of gale spells.", price: 60, requires: null, charm: "gale" },
+    { id: "lucky1", name: "Lucky Line I", text: "A swap that earns no extra turn gives one with a chance of 5 in 100.", price: 40, requires: null, luckyLine: 0.05 },
+    { id: "lucky2", name: "Lucky Line II", text: "The chance of the Lucky Line rises to 10 in 100.", price: 80, requires: "lucky1", luckyLine: 0.1 },
+    { id: "lucky3", name: "Lucky Line III", text: "The chance of the Lucky Line rises to 15 in 100.", price: 160, requires: "lucky2", luckyLine: 0.15 },
+    { id: "charmStrike", name: "Charm against Blades", text: "Worn, it takes a quarter off the damage of blades.", price: 60, requires: null, charm: "strike" },
+    { id: "charmEmber", name: "Charm against Ember", text: "Worn, it takes a quarter off the damage of ember spells.", price: 60, requires: null, charm: "ember" },
+    { id: "charmTide", name: "Charm against Tide", text: "Worn, it takes a quarter off the damage of tide spells.", price: 60, requires: null, charm: "tide" },
+    { id: "charmGrove", name: "Charm against Grove", text: "Worn, it takes a quarter off the damage of grove spells.", price: 60, requires: null, charm: "grove" },
+    { id: "charmGale", name: "Charm against Gale", text: "Worn, it takes a quarter off the damage of gale spells.", price: 60, requires: null, charm: "gale" },
     { id: "fullVessels", name: "Full Vessels", text: "You start with 3 more mana of every colour.", price: 50, requires: null, startMana: 3 },
     { id: "dampFuse", name: "Damp Fuse", text: "A powder keg's backfire wounds you for half.", price: 40, requires: null, dampFuse: true },
     { id: "lastEmber", name: "Last Ember", text: "Once in a game, a blow that would beat you leaves 1 life point.", price: 120, requires: null, lastEmber: true }
@@ -7473,7 +7476,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return {
       // The ranks of the Lucky Line replace each other: the highest owned counts.
       luckyLine: Math.max(0, ...owned.map((item) => item.luckyLine ?? 0)),
-      resists: wornItem && wornItem.charm !== void 0 ? [wornItem.charm] : [],
+      charm: wornItem && wornItem.charm !== void 0 ? wornItem.charm : null,
       startMana: owned.reduce((sum, item) => sum + (item.startMana ?? 0), 0),
       dampFuse: owned.some((item) => item.dampFuse === true),
       lastEmber: owned.some((item) => item.lastEmber === true)
@@ -7484,7 +7487,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return {
       ...hero,
       startMana: (hero.startMana ?? 0) + powers.startMana,
-      resists: [...hero.resists ?? [], ...powers.resists],
+      charm: powers.charm,
       luckyLine: powers.luckyLine,
       dampFuse: powers.dampFuse,
       lastEmber: powers.lastEmber
@@ -8423,6 +8426,15 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       if (fighter.dampFuse === void 0) {
         fighter.dampFuse = false;
       }
+      if (fighter.charm === void 0) {
+        fighter.charm = null;
+      }
+      if (fighter.charm !== null && !DAMAGE_KINDS.includes(
+        /** @type {import("./content.js").DamageKind} */
+        fighter.charm
+      )) {
+        return false;
+      }
       if (fighter.lastEmber === void 0) {
         fighter.lastEmber = false;
       }
@@ -8567,15 +8579,17 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
           battle.fighters[ENEMY_INDEX].ward = { color: savedPlace.ward.color, returnsAfter: savedPlace.ward.returnsAfter, up: true, downFor: 0 };
         }
         battle.fighters[PLAYER_INDEX].ward = null;
-        const savedPowers = practice || duel ? shopPowers(parseShop(saved.shop)) : { luckyLine: 0, resists: [], dampFuse: false, lastEmber: false };
+        const savedPowers = practice || duel ? shopPowers(parseShop(saved.shop)) : { luckyLine: 0, charm: null, dampFuse: false, lastEmber: false };
         const savedHero = battle.fighters[PLAYER_INDEX];
         savedHero.luckyLine = savedPowers.luckyLine;
         savedHero.dampFuse = savedPowers.dampFuse;
-        savedHero.resists = savedPowers.resists.slice();
+        savedHero.charm = savedPowers.charm;
+        savedHero.resists = [];
         savedHero.vulnerable = [];
         savedHero.lastEmber = savedPowers.lastEmber && savedHero.lastEmber === true;
         const savedEnemy = battle.fighters[ENEMY_INDEX];
         savedEnemy.luckyLine = 0;
+        savedEnemy.charm = null;
         savedEnemy.dampFuse = false;
         savedEnemy.lastEmber = false;
         battle.keystones = isSidePlace(savedPlace) || practice || battle.keystones === true;
@@ -9535,7 +9549,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.52.0";
+  var GAME_VERSION = "0.52.1";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
