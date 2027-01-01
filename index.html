@@ -872,6 +872,19 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .story-choices .primary-button { margin-top: 0; }
 
 /* ----- The story so far (REQ-STO-005): the scenes told, as a page to read ----- */
+/* REQ-UI-039: the opponents' list. */
+.roster-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.roster-item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px 8px 2px 4px; border: 1px solid #2c3743; border-radius: 8px; background: rgba(0, 0, 0, 0.18); }
+.roster-number { flex: 0 0 22px; text-align: right; font-size: 13px; color: var(--parchment-dim); font-variant-numeric: tabular-nums; }
+.roster-portrait { flex: 0 0 40px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--brass); border-radius: 6px; overflow: hidden; background: #141a22; }
+.roster-portrait svg { width: 100%; height: 100%; display: block; }
+.roster-name { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.roster-name-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--parchment); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.roster-name-button .info-mark { flex: 0 0 auto; }
+/* Not yet defeated: grey, a question mark in place of the portrait, the name only. */
+.roster-item.is-unknown { border: 1px dashed #36414d; background: none; }
+.roster-item.is-unknown .roster-name, .roster-item.is-unknown .roster-number { color: #7a8794; }
+.roster-item.is-unknown .roster-portrait { border-color: #56616d; color: #7a8794; font-family: var(--font-display); font-size: 22px; }
 .tale-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
 .tale-scene h3 { margin: 14px 0 6px; font-family: var(--font-display); font-size: 15px; font-weight: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brass); }
 .tale-scene p { margin: 0 0 6px; font-size: 14px; line-height: 1.4; }
@@ -1245,6 +1258,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       <div class="map-actions" id="map-actions">
         <button type="button" id="guide-button" class="quiet-button" aria-label="Help: how to play, and saving" data-i18n data-i18n-label>Help</button>
         <button type="button" id="tale-button" class="quiet-button" aria-label="Story: read again what was told" data-i18n data-i18n-label>Story</button>
+        <button type="button" id="roster-button" class="quiet-button" aria-label="Foes: every opponent of the journey" data-i18n data-i18n-label>Foes</button>
         <button type="button" id="audio-button" class="quiet-button" aria-label="Sound: switches and volume" data-i18n data-i18n-label>Sound</button>
         <button type="button" id="journey-button" class="quiet-button" aria-label="Journey: save to a file, load, start over" data-i18n data-i18n-label>Journey</button>
       </div>
@@ -1376,6 +1390,21 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       <p class="small-note" id="tale-note"></p>
       <div class="tale-list" id="tale-list"></div>
       <button type="button" id="tale-back" class="primary-button" data-i18n>Back to the map</button>
+    </div>
+  </div>
+
+  <!-- REQ-UI-039: every opponent in the order of appearance; a defeated one shows its portrait and opens its page. -->
+  <div class="overlay" id="roster-overlay" hidden>
+    <div class="overlay-card guide-card" role="dialog" aria-labelledby="roster-title">
+      <div class="camp-head">
+        <div>
+          <h2 id="roster-title" class="camp-title" data-i18n>Opponents</h2>
+        </div>
+        <button type="button" id="roster-back-top" class="quiet-button map-button"><span data-i18n>Back</span></button>
+      </div>
+      <p class="small-note" id="roster-note"></p>
+      <ol class="roster-list" id="roster-list"></ol>
+      <button type="button" id="roster-back" class="primary-button" data-i18n>Back to the map</button>
     </div>
   </div>
 
@@ -4149,6 +4178,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "After a cast a spell rests for some of your moves.": "Nach dem Wirken ruht ein Zauber einige deiner Züge.",
     "Tap an enemy spell to read what it does.": "Tippe einen Zauber des Gegners an, um zu lesen, was er tut.",
     "Opponents": "Gegner",
+    "Foes": "Gegner",
+    "Foes: every opponent of the journey": "Gegner: alle Gegner der Reise",
+    "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} von {all} besiegt. Tippe einen besiegten Gegner an, um mehr zu lesen.",
+    "{name}: read about this opponent": "{name}: mehr über diesen Gegner",
+    "{name}: not yet defeated": "{name}: noch nicht besiegt",
     "Each kind takes half of one sort of damage, one and a half times another.": "Jede Art erleidet von einer Schadenssorte die Hälfte, von einer das Anderthalbfache.",
     "A warded enemy takes no damage until a spell of one colour breaks it.": "Ein gebannter Gegner bleibt heil, bis ein Zauber einer Farbe den Bann bricht.",
     "Tap an enemy's name, on the map, in a scene or in battle, for its page.": "Tippe den Namen eines Gegners an: auf der Karte, in einer Szene, im Kampf.",
@@ -4816,6 +4850,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "After a cast a spell rests for some of your moves.": "Une fois lancé, un sort se repose quelques-uns de tes coups.",
     "Tap an enemy spell to read what it does.": "Touche un sort ennemi pour lire ce qu'il fait.",
     "Opponents": "Adversaires",
+    "Foes": "Ennemis",
+    "Foes: every opponent of the journey": "Ennemis : tous les adversaires du voyage",
+    "{won} of {all} defeated. Tap a defeated opponent to read about it.": "{won} sur {all} vaincus. Touche un adversaire vaincu pour en savoir plus.",
+    "{name}: read about this opponent": "{name} : en savoir plus",
+    "{name}: not yet defeated": "{name} : pas encore vaincu",
     "Each kind takes half of one sort of damage, one and a half times another.": "Chaque espèce subit la moitié d'un type de dégâts, une fois et demie un autre.",
     "A warded enemy takes no damage until a spell of one colour breaks it.": "Un ennemi scellé reste indemne tant qu'un sort d'une couleur n'a pas brisé le sceau.",
     "Tap an enemy's name, on the map, in a scene or in battle, for its page.": "Touche le nom d'un ennemi : sur la carte, dans une scène, au combat.",
@@ -7218,6 +7257,19 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     return `<svg class="avatar-svg avatar-foe" viewBox="0 0 ${AVATAR_FIELD} ${AVATAR_FIELD}" aria-hidden="true">${ground}<path fill-rule="evenodd" d="M24 8q13 0 13 15q0 17 -13 19q-13 -2 -13 -19q0 -15 13 -15zM18.500 21a3.500 2.500 0 1 0 0.010 0zM29.500 21a3.500 2.500 0 1 0 0.010 0z" fill="${colors.shade}"/></svg>`;
   }
 
+  // src/rules/roster.js
+  function enemyRoster(campaign2) {
+    const wonPlaceIds = new Set(campaign2.won);
+    return PLACES.map((place, index) => ({
+      placeId: place.id,
+      number: index + 1,
+      defeated: wonPlaceIds.has(place.id)
+    }));
+  }
+  function defeatedCount(roster) {
+    return roster.filter((entry) => entry.defeated).length;
+  }
+
   // src/rules/quests.js
   function questText(quest) {
     if (quest.kind === "hpLeft") {
@@ -9169,7 +9221,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.49.1";
+  var GAME_VERSION = "0.50.0";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -12477,6 +12529,68 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     mustFind(backButtonId).addEventListener("click", () => {
       taleOverlay.hidden = true;
       mustFind("#tale-button").focus();
+    });
+  }
+  var rosterOverlay = mustFind("#roster-overlay");
+  function renderRoster() {
+    const roster = enemyRoster(campaign);
+    mustFind("#roster-note").textContent = t("{won} of {all} defeated. Tap a defeated opponent to read about it.", { won: defeatedCount(roster), all: roster.length });
+    const listElement = mustFind("#roster-list");
+    listElement.textContent = "";
+    for (const entry of roster) {
+      const place = placeById(entry.placeId);
+      const itemElement = document.createElement("li");
+      itemElement.className = entry.defeated ? "roster-item is-defeated" : "roster-item is-unknown";
+      itemElement.dataset.place = entry.placeId;
+      itemElement.dataset.defeated = entry.defeated ? "yes" : "no";
+      const numberElement = document.createElement("span");
+      numberElement.className = "roster-number";
+      numberElement.textContent = String(entry.number);
+      const portraitElement = document.createElement("span");
+      portraitElement.className = "roster-portrait";
+      portraitElement.setAttribute("aria-hidden", "true");
+      if (entry.defeated) {
+        const light = AVATAR_LIGHTS[ENEMY_KINDS[place.kind].favours] ?? "#7d8ea3";
+        portraitElement.innerHTML = foeAvatarSvg(place.kind, light);
+      } else {
+        portraitElement.textContent = "?";
+      }
+      const enemyName = tText(place.name);
+      let nameElement;
+      if (entry.defeated) {
+        const nameButton = document.createElement("button");
+        nameButton.type = "button";
+        nameButton.className = "roster-name roster-name-button";
+        nameButton.innerHTML = `<span data-role="name"></span><span class="info-mark" aria-hidden="true">i</span>`;
+        mustFind('[data-role="name"]', nameButton).textContent = enemyName;
+        nameButton.setAttribute("aria-label", t("{name}: read about this opponent", { name: enemyName }));
+        nameButton.addEventListener("click", () => {
+          playSound("swap");
+          showFoePage(entry.placeId, nameButton);
+        });
+        nameElement = nameButton;
+      } else {
+        nameElement = document.createElement("span");
+        nameElement.className = "roster-name";
+        nameElement.textContent = enemyName;
+        nameElement.setAttribute("aria-label", t("{name}: not yet defeated", { name: enemyName }));
+      }
+      itemElement.append(numberElement, portraitElement, nameElement);
+      listElement.append(itemElement);
+    }
+  }
+  mustFind("#roster-button").addEventListener("click", () => {
+    soundPlayer.unlock();
+    playSound("swap");
+    renderRoster();
+    rosterOverlay.hidden = false;
+    mustFind(".overlay-card", rosterOverlay).scrollTop = 0;
+    mustFind("#roster-back-top").focus({ preventScroll: true });
+  });
+  for (const backButtonId of ["#roster-back-top", "#roster-back"]) {
+    mustFind(backButtonId).addEventListener("click", () => {
+      rosterOverlay.hidden = true;
+      mustFind("#roster-button").focus();
     });
   }
   mapButton.addEventListener("click", () => {
