@@ -109,7 +109,7 @@ html, body {
 /* the hero's level hangs on the portrait's lower edge */
 .avatar .level-chip { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 5px; font-size: 13px; line-height: 1.2; }
 /* owner 2026-12-31: the hero's portrait is as large as the opponent's */
-#fighter-0 .avatar { margin-bottom: 0; width: 62px; height: 62px; }
+#fighter-0 .avatar { margin-bottom: 0; width: 56px; height: 56px; }
 #fighter-0 .avatar .level-chip { bottom: -3px; }
 /* the panel's own padding is smaller above and below, so the board's cells keep their 44 px */
 #fighter-0 { padding-block: 4px; }
@@ -132,7 +132,7 @@ html, body {
 /* Beside the portrait the opponent's spell chips stand under its mana (three lines); the lines
    are set closer, so the board's cells keep their 44 px on an iPhone 14. */
 #fighter-1 .fighter-body { gap: 3px; }
-#fighter-1 .avatar { width: 62px; height: 62px; }
+#fighter-1 .avatar { width: 56px; height: 56px; }
 #fighter-1 .fighter-row { row-gap: 3px; }
 /* beside the portrait the hero's second row is narrow: what does not fit beside the mana goes below it */
 #fighter-0 .fighter-row + .fighter-row { flex-wrap: wrap; row-gap: 2px; }
@@ -181,7 +181,7 @@ html, body {
    portrait. It drains from the top; the remaining life points stand over the initial ones. */
 .hp {
   position: relative; flex: 0 0 auto;
-  width: 40px; height: 62px;
+  width: 40px; height: 56px;
   background: #0d1014;
   border-radius: 4px;
   overflow: hidden;
@@ -222,7 +222,19 @@ html, body {
 #fighter-1 .fighter-row { flex-wrap: wrap; row-gap: 4px; }
 /* REQ-UI-037: beside the upright life bar the chips have less width. They never leave their row:
    a name too long for it is cut with an ellipsis (the chip's explanation gives it in full). */
-.enemy-spells { display: flex; gap: 4px; flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto; }
+/* REQ-UI-038: the chips have a line of their own across the whole panel, at the right; should
+   three long names not fit even there, they go on to a second line. */
+#fighter-1 { flex-wrap: wrap; row-gap: 3px; padding-block: 4px; }
+/* The chips' line costs height: the chips are flatter here, so the board's cells keep 44 px. */
+#fighter-1 .enemy-spells .spell-chip { padding-block: 0; line-height: 1.5; }
+.enemy-spells { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: 1 0 100%; min-width: 0; max-width: 100%; }
+/* A name too long for its column goes on to a second line instead of running under the bar. */
+.fighter-name { flex: 0 1 auto; min-width: 0; line-height: 1.15; text-align: left; overflow-wrap: anywhere; }
+/* The texts' column takes the width left between portrait and bar and never more, so a long
+   name cannot push the bar onto the next line; it wraps inside its button instead. */
+#fighter-1 .fighter-body { flex: 1 1 0; }
+.foe-name-button { max-width: 100%; min-width: 0; }
+.foe-name-button [data-role="name"] { min-width: 0; overflow-wrap: anywhere; }
 .enemy-spells .spell-chip { flex: 0 1 auto; min-width: 0; }
 .spell-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .spell-chip .spell-cost { flex: 0 0 auto; }
@@ -1126,11 +1138,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     </div>
     <div class="fighter-row">
       <div class="mana-row" data-role="mana"></div>
-      <div class="enemy-spells" id="enemy-spells"></div>
     </div>
     </div>
     <!-- REQ-UI-037: the life points as an upright bar at the right, as tall as the portrait; remaining over initial. -->
     <div class="hp" data-role="hp"><div class="hp-ghost"></div><div class="hp-fill"></div><span class="hp-text"><span class="hp-now"></span><span class="hp-sep"> / </span><span class="hp-max"></span></span></div>
+    <!-- REQ-UI-038: the opponent's spells on a line across the whole panel, below portrait, texts and bar. -->
+    <div class="enemy-spells" id="enemy-spells"></div>
     <span class="float-number" data-role="float" aria-hidden="true"></span>
     <!-- A warded enemy: whether its ward stands, and what breaks it (REQ-CMB-013). Hangs on the panel's lower edge. -->
     <span class="ward-chip" id="ward-chip" hidden></span>
@@ -3954,6 +3967,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "closed": "verschlossen",
     "Quest fulfilled. You hold the {keepsake}: {effect}.": "Aufgabe erfüllt. Du trägst: {keepsake} ({effect}).",
     "Quest: {quest} Reward: the {keepsake} ({effect}).": "Aufgabe: {quest} Lohn: {keepsake} ({effect}).",
+    "Quest: {progress}": "Aufgabe: {progress}",
     "The path there is not open yet.": "Der Pfad dorthin ist noch nicht offen.",
     "The road there is not open yet.": "Die Straße dorthin ist noch nicht offen.",
     "Win at {places} first.": "Gewinne zuerst hier: {places}.",
@@ -4620,6 +4634,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     "closed": "fermé",
     "Quest fulfilled. You hold the {keepsake}: {effect}.": "Quête accomplie. Tu portes : {keepsake} ({effect}).",
     "Quest: {quest} Reward: the {keepsake} ({effect}).": "Quête : {quest} Récompense : {keepsake} ({effect}).",
+    "Quest: {progress}": "Quête : {progress}",
     "The path there is not open yet.": "Le sentier qui y mène n'est pas encore ouvert.",
     "The road there is not open yet.": "La route qui y mène n'est pas encore ouverte.",
     "Win at {places} first.": "Gagne d'abord ici : {places}.",
@@ -9154,7 +9169,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.49.0";
+  var GAME_VERSION = "0.49.1";
   var BUILD_DATE = "2027-01-01";
 
   // src/ui/guide-text.js
@@ -11631,7 +11646,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     const progress = questProgressText(place.quest, campaign.battle);
     chip.hidden = false;
     chip.dataset.status = status;
-    chip.textContent = status === "open" ? `Quest: ${progress}` : progress;
+    chip.textContent = status === "open" ? t("Quest: {progress}", { progress }) : progress;
     chip.setAttribute("aria-label", `Quest. ${questText(place.quest)} ${progress}.`);
   }
   function showCamp() {
