@@ -886,10 +886,12 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .story-stage[data-side="enemy"] .story-speaker-row { justify-content: flex-end; }
 .story-picture { flex: 0 0 auto; width: 132px; height: 132px; border: 1px solid var(--brass); border-radius: 8px; overflow: hidden; background: #141a22; transition: opacity calc(200ms * var(--speed)), filter calc(200ms * var(--speed)); }
 .story-picture[hidden] { display: none; }
-.story-picture.is-quiet { opacity: 0.45; filter: grayscale(0.6); }
+/* A narrator's line has no stage: its text stands at the top and takes the picture's room too, so nothing jumps. */
+.story-card.has-picture[data-speaker="narrator"] .story-stage { display: none; }
+.story-card.has-picture:not([data-speaker="narrator"]) .story-stage { min-height: 134px; }
 /* With a picture the narrator's lines keep the stage: the picture alone holds its height, so the card does not jump. */
-.story-card.has-picture[data-speaker="narrator"] .story-text { min-height: 7.4em; }
-@media (max-height: 640px) { .story-picture { width: 88px; height: 88px; } }
+.story-card.has-picture[data-speaker="narrator"] .story-text { min-height: calc(7.4em + 142px); }
+@media (max-height: 640px) { .story-picture { width: 88px; height: 88px; } .story-card.has-picture:not([data-speaker="narrator"]) .story-stage { min-height: 90px; } .story-card.has-picture[data-speaker="narrator"] .story-text { min-height: calc(7.4em + 98px); } }
 .story-speaker {
   font-family: var(--font-display); font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--brass);
@@ -901,7 +903,11 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
 .story-card[data-speaker="narrator"] .story-text { font-style: italic; color: var(--parchment-dim); }
 .story-card[data-speaker="narrator"] .story-speaker-row { display: none; }
 .story-card[data-speaker="narrator"] .story-text { min-height: calc(7.4em + 52px); }
-.story-actions { display: flex; align-items: center; gap: 10px; }
+.story-actions { display: flex; align-items: center; gap: 8px; }
+.story-actions .quiet-button { flex: 0 0 auto; min-height: 44px; padding-inline: 10px; }
+/* Back is an arrow, so the row fits in German too. */
+#story-back { min-width: 44px; font-size: 18px; line-height: 1; }
+.story-actions .primary-button { min-width: 0; }
 .story-actions .primary-button { flex: 1 1 auto; margin-top: 0; }
 .story-actions .quiet-button:disabled { opacity: 0; }
 .story-count { flex: 0 0 auto; min-width: 44px; text-align: center; font-size: 12px; color: var(--parchment-dim); }
@@ -1652,6 +1658,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       <div class="story-choices" id="story-choices" hidden></div>
       <div class="story-actions" id="story-actions">
         <button type="button" id="story-skip" class="quiet-button" data-i18n>Skip</button>
+        <!-- Owner 2027-01-02: the line before. -->
+        <button type="button" id="story-back" class="quiet-button" aria-label="Back" data-i18n-label><span aria-hidden="true">&#8592;</span></button>
         <span class="story-count" id="story-count"></span>
         <button type="button" id="story-next" class="primary-button">Next</button>
       </div>
@@ -9905,7 +9913,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
   }
 
   // src/version.js
-  var GAME_VERSION = "0.58.0";
+  var GAME_VERSION = "0.59.0";
   var BUILD_DATE = "2027-01-02";
 
   // src/ui/guide-text.js
@@ -12510,8 +12518,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     );
     const pictureBox = mustFind("#story-picture");
     card.classList.toggle("has-picture", shownPicture !== null);
-    pictureBox.hidden = shownPicture === null;
-    if (shownPicture !== null) {
+    pictureBox.hidden = shownPicture === null || !shownPicture.speaking;
+    if (shownPicture !== null && shownPicture.speaking) {
       const ofHero = shownPicture.speaker === "warden";
       const ofCompanion = hasCompanionPicture(shownPicture.speaker);
       const pictureKey = ofHero ? `hero:${chosenAvatar}` : ofCompanion ? `companion:${shownPicture.speaker}` : `foe:${scenePlaceId}`;
@@ -12521,9 +12529,8 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
       }
       const stageSide = ofHero || ofCompanion ? "hero" : "enemy";
       pictureBox.dataset.side = stageSide;
-      pictureBox.classList.toggle("is-quiet", !shownPicture.speaking);
       mustFind("#story-stage").dataset.side = stageSide;
-    } else {
+    } else if (shownPicture === null) {
       pictureBox.innerHTML = "";
       delete pictureBox.dataset.shown;
     }
@@ -12543,6 +12550,7 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     mustFind("#story-count").textContent = t("{line} of {lines}", { line: storyScene.index + 1, lines: storyScene.lines.length });
     mustFind("#story-next").textContent = isLastLine ? storyScene.lastLabel : t("Next");
     mustFind("#story-skip").disabled = isLastLine;
+    mustFind("#story-back").disabled = storyScene.index === 0;
   }
   function endScene() {
     if (storyScene === null) {
@@ -12565,6 +12573,16 @@ button.spell-chip:focus-visible { outline: 2px solid var(--parchment); outline-o
     } else {
       endScene();
     }
+  });
+  mustFind("#story-back").addEventListener("click", () => {
+    soundPlayer.unlock();
+    if (storyScene === null || storyScene.index === 0) {
+      return;
+    }
+    storyScene.index -= 1;
+    playSound("swap");
+    renderStoryLine();
+    mustFind("#story-next").focus({ preventScroll: true });
   });
   mustFind("#story-speaker-button").addEventListener("click", (event) => {
     if (storyScene === null || storyScene.lines[storyScene.index].speaker !== "enemy") {
